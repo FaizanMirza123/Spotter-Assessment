@@ -3,7 +3,10 @@ from __future__ import annotations
 import math
 from datetime import UTC, datetime, timedelta
 
+from domain.checkpoints import Checkpoint
 from domain.geo import EARTH_RADIUS_M, Coordinate, cumulative_distances_m
+from domain.risk import RiskAssessment, RiskLevel
+from domain.summary import AssessedCheckpoint
 from domain.timeline import RouteTimeline, SectionInput, SpanInput, build_timeline
 from domain.units import miles_to_meters
 from domain.weather import WeatherReading
@@ -54,3 +57,34 @@ def reading(
     return WeatherReading(
         time_utc=at, wind_mph=wind, gust_mph=gust, rain_in_hr=rain, snow_in_hr=snow
     )
+
+
+def assess_checkpoint(checkpoint: Checkpoint, level: RiskLevel | None) -> AssessedCheckpoint:
+    if level is None:
+        return AssessedCheckpoint(
+            checkpoint=checkpoint, reading=None, assessment=None, unknown_reason="beyond_forecast"
+        )
+    assessment = RiskAssessment(
+        level=level,
+        wind_level=level,
+        rain_level=None,
+        snow_level=None,
+        wind_metric="gust",
+        load_rule_applied=None,
+        drivers=("wind",) if level >= RiskLevel.MODERATE else (),
+    )
+    return AssessedCheckpoint(
+        checkpoint=checkpoint, reading=None, assessment=assessment, unknown_reason=None
+    )
+
+
+def assessed(level: RiskLevel | None, owned_mi: float) -> AssessedCheckpoint:
+    checkpoint = Checkpoint(
+        index=0,
+        distance_m=0.0,
+        owned_start_m=0.0,
+        owned_end_m=miles_to_meters(owned_mi),
+        coordinate=Coordinate(lat=0.0, lng=0.0),
+        eta_utc=DEPARTURE_UTC,
+    )
+    return assess_checkpoint(checkpoint, level)
