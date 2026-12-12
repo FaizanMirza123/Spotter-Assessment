@@ -62,3 +62,17 @@ class FixtureWriter:
 def recording_client(recorder: ExchangeRecorder, client: httpx.Client) -> httpx.Client:
     client.event_hooks = {"request": [], "response": [recorder.capture]}
     return client
+
+
+def _open_meteo_key(params: dict[str, str]) -> str:
+    return f"{params['latitude']}|{params['longitude']}"
+
+
+def open_meteo_map(exchanges: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    return {
+        _open_meteo_key(exchange["request"]["params"]): {
+            "status_code": exchange["status_code"],
+            "body": exchange["body"],
+        }
+        for exchange in exchanges
+    }
