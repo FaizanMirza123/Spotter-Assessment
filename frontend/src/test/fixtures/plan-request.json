@@ -1,0 +1,15 @@
+{
+    "origin":  {
+                   "label":  "Denver, CO, United States",
+                   "lat":  39.7392,
+                   "lng":  -104.9903
+               },
+    "destination":  {
+                        "label":  "Chicago, IL, United States",
+                        "lat":  41.8781,
+                        "lng":  -87.6298
+                    },
+    "departure_time":  "2026-12-13T15:00:00Z",
+    "load_weight_lb":  42000,
+    "checkpoint_interval_mi":  50
+}
