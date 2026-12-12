@@ -914,7 +914,12 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
   with `customAttribution="Weather data by Open-Meteo.com (CC BY 4.0) · Routing © HERE"`.
   On new plan: `fitBounds(routeBounds, { padding: 60, duration: 800 })`.
   Find first `symbol` layer id after `onLoad` to use as `beforeId` for data layers (keeps labels on top).
-- Worker setup per OpenFreeMap Vite instructions only if the build or runtime reports a worker error.
+- Worker setup (needed: Vite reported "Worker failed to load"): `components/map/mapLibrary.ts`
+  imports the worker URL (`maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url`) and exports a
+  lazy `import('maplibre-gl')` promise that calls `setWorkerUrl`; it is passed to `<Map mapLib>`
+  so MapLibre stays in its own lazily loaded chunk (a static `setWorkerUrl` import would pull
+  ~1.1 MB into the initial bundle). `build.chunkSizeWarningLimit = 1200` because that chunk alone
+  is ~1.1 MB. Fit padding leaves room for the D-35 bottom timeline bar.
 - Ref: https://visgl.github.io/react-map-gl/docs/get-started · https://openfreemap.org/quick_start/
 
 **C26 `feat(frontend): show route options and recommendation`**

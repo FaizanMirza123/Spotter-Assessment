@@ -6,6 +6,10 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  build: {
+    // maplibre-gl alone is ~1.1 MB minified; it is lazy-loaded into its own chunk.
+    chunkSizeWarningLimit: 1200,
+  },
   server: {
     proxy: {
       '/api': 'http://localhost:8000',
