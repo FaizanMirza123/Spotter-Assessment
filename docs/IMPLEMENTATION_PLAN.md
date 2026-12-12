@@ -683,7 +683,12 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
 - `timeline.py`: `SectionInput(coordinates, spans: tuple[SpanInput,...], departure_utc,
   arrival_utc)`, `SpanInput(offset, duration_s)`, `RouteTimeline(coordinates, cumulative_distance_m,
   cumulative_time_s)`, `build_timeline(sections)`, `time_at_distance`, `position_at_distance`,
-  `position_samples(timeline, every_m) -> tuple[tuple[float, Coordinate], ...]` (includes final).
+  `position_samples(timeline, every_m) -> tuple[tuple[float, Coordinate], ...]` (includes final),
+  `sample_coordinates(timeline, every_m)` (same distances, coordinates only; used by
+  similarity and corridor). Sample distances are `k·every` while `k·every < L − 1 m`, then `L`
+  (the 1 m tolerance stops float noise creating a near-duplicate final sample). A wait between
+  sections is added to the times of every following vertex (the shared join vertex keeps the
+  arrival time of the earlier section).
 - Tests: synthetic 3-vertex line with 2 spans → exact proportional times; zero-length span;
   two sections joined without duplicate vertex; `reading_at` exact hour / :30 / beyond range.
 
