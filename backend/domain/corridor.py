@@ -39,11 +39,15 @@ def _index_range(value_deg: float, radius_deg: float, size_deg: float) -> range:
     )
 
 
-def cells_for_size(samples: Sequence[Coordinate], size_deg: float) -> tuple[Coordinate, ...]:
+def _select_cells(
+    samples: Sequence[Coordinate], size_deg: float, limit: int | None
+) -> set[tuple[int, int]]:
     radius_m = miles_to_meters(CORRIDOR_RADIUS_MI)
     radius_lat_deg = math.degrees(radius_m / EARTH_RADIUS_M)
     selected: set[tuple[int, int]] = set()
     for sample in samples:
+        if limit is not None and len(selected) > limit:
+            return selected
         # Coarse grids can place every centre beyond the radius; the containing cell keeps
         # each sample covered.
         selected.add((math.floor(sample.lat / size_deg), math.floor(sample.lng / size_deg)))
@@ -57,17 +61,25 @@ def cells_for_size(samples: Sequence[Coordinate], size_deg: float) -> tuple[Coor
                 center = Coordinate(_center(lat_index, size_deg), _center(lng_index, size_deg))
                 if haversine_m(sample, center) <= radius_m:
                     selected.add(cell)
+    return selected
+
+
+def _centers(selected: set[tuple[int, int]], size_deg: float) -> tuple[Coordinate, ...]:
     return tuple(
         Coordinate(_center(lat_index, size_deg), _center(lng_index, size_deg))
         for lat_index, lng_index in sorted(selected)
     )
 
 
+def cells_for_size(samples: Sequence[Coordinate], size_deg: float) -> tuple[Coordinate, ...]:
+    return _centers(_select_cells(samples, size_deg, limit=None), size_deg)
+
+
 def build_corridor_grid(timelines: Sequence[RouteTimeline]) -> CorridorGrid:
     samples = corridor_samples(timelines)
-    centers: tuple[Coordinate, ...] = ()
     for size_deg in CELL_SIZES_DEG:
-        centers = cells_for_size(samples, size_deg)
-        if len(centers) <= MAX_CELLS:
-            return CorridorGrid(cell_size_deg=size_deg, centers=centers)
-    return CorridorGrid(cell_size_deg=CELL_SIZES_DEG[-1], centers=centers)
+        selected = _select_cells(samples, size_deg, limit=MAX_CELLS)
+        if len(selected) <= MAX_CELLS:
+            return CorridorGrid(cell_size_deg=size_deg, centers=_centers(selected, size_deg))
+    coarsest = CELL_SIZES_DEG[-1]
+    return CorridorGrid(cell_size_deg=coarsest, centers=cells_for_size(samples, coarsest))
