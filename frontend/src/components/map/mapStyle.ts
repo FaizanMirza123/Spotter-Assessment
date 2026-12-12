@@ -11,6 +11,7 @@ export const FIT_PADDING = { top: 60, right: 72, bottom: 140, left: 60 }
 export const SOURCE_IDS = {
   routes: 'routes',
   riskSegments: 'risk-segments',
+  checkpoints: 'checkpoints',
 } as const
 
 export const LAYER_IDS = {
@@ -18,9 +19,14 @@ export const LAYER_IDS = {
   alternates: 'route-alternates',
   selectedCasing: 'route-selected-casing',
   riskSegments: 'route-risk-segments',
+  checkpoints: 'checkpoints',
 } as const
 
-export const ROUTE_CLICK_LAYERS = [LAYER_IDS.alternatesCasing, LAYER_IDS.alternates]
+export const INTERACTIVE_LAYERS = [
+  LAYER_IDS.checkpoints,
+  LAYER_IDS.alternatesCasing,
+  LAYER_IDS.alternates,
+]
 
 export const ALTERNATE_ROUTE_COLOR = '#9aa0a6'
 

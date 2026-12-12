@@ -943,7 +943,10 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
   `"Load > 40,000 lb raises 35–44 mph gusts to Severe"`), `wind_metric === 'sustained'` →
   `"(sustained; gust unavailable)"`, `unknown_reason === 'beyond_forecast'` →
   `"Forecast not available this far ahead"`.
-- `CheckpointPopup`: react-map-gl `<Popup>` wrapper that renders `CheckpointDetails`.
+- `CheckpointPopup`: react-map-gl `<Popup>` wrapper that renders `CheckpointDetails`; the open
+  popup is stored with its plan and route id, so it disappears when either changes.
+  `unknown_reason === 'missing_data'` → `"Forecast data missing for this hour"`. Hover enlarging
+  uses `hooks/useFeatureHover.ts` (feature-state on the source promoted by `index`).
 
 **C28 `feat(frontend): add corridor weather heatmap`**
 - `useCorridorWeather`: fires after a plan succeeds with `plan.corridor`, keyed by plan

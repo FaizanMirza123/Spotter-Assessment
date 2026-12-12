@@ -1,0 +1,17 @@
+.popup :global(.maplibregl-popup-content) {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-floating);
+}
+
+.popup :global(.maplibregl-popup-close-button) {
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+  color: var(--color-text-muted);
+  border-radius: 50%;
+}
+
+.popup :global(.maplibregl-popup-close-button:hover) {
+  background: var(--color-surface-hover);
+}

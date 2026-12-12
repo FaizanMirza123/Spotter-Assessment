@@ -9,14 +9,18 @@ import {
 } from 'react-map-gl/maplibre'
 import type { PlanResponse } from '../../api/types.ts'
 import type { Bounds } from '../../domain/routeGeojson.ts'
+import { useFeatureHover } from '../../hooks/useFeatureHover.ts'
+import { CheckpointLayer } from './CheckpointLayer.tsx'
+import { CheckpointPopup } from './CheckpointPopup.tsx'
 import { EndpointMarkers } from './EndpointMarkers.tsx'
 import { loadMapLibrary } from './mapLibrary.ts'
 import {
   ATTRIBUTION,
   FIT_PADDING,
   INITIAL_VIEW,
+  INTERACTIVE_LAYERS,
+  LAYER_IDS,
   OPENFREEMAP_STYLE,
-  ROUTE_CLICK_LAYERS,
   firstSymbolLayerId,
 } from './mapStyle.ts'
 import { RouteLayers } from './RouteLayers.tsx'
@@ -29,11 +33,25 @@ interface TripMapProps {
   onSelectRoute: (routeId: string) => void
 }
 
+interface OpenCheckpoint {
+  plan: PlanResponse
+  routeId: string
+  index: number
+}
+
 export function TripMap({ plan, bounds, selectedRouteId, onSelectRoute }: TripMapProps) {
   const mapRef = useRef<MapRef>(null)
   const [loaded, setLoaded] = useState(false)
   const [labelLayerId, setLabelLayerId] = useState<string | undefined>()
   const [hovering, setHovering] = useState(false)
+  const [openCheckpoint, setOpenCheckpoint] = useState<OpenCheckpoint | null>(null)
+  const checkpointHover = useFeatureHover(mapRef, LAYER_IDS.checkpoints)
+
+  const selectedRoute = plan?.routes.find((route) => route.id === selectedRouteId)
+  const popupCheckpoint =
+    openCheckpoint?.plan === plan && openCheckpoint?.routeId === selectedRouteId
+      ? selectedRoute?.checkpoints.find((checkpoint) => checkpoint.index === openCheckpoint.index)
+      : undefined
 
   useEffect(() => {
     if (bounds) {
@@ -43,16 +61,23 @@ export function TripMap({ plan, bounds, selectedRouteId, onSelectRoute }: TripMa
 
   const handleClick = useCallback(
     (event: MapLayerMouseEvent) => {
-      const routeId = event.features?.[0]?.properties?.route_id
+      const feature = event.features?.[0]
+      if (!feature || !plan || !selectedRouteId) {
+        return
+      }
+      if (feature.layer.id === LAYER_IDS.checkpoints && typeof feature.id === 'number') {
+        setOpenCheckpoint({ plan, routeId: selectedRouteId, index: feature.id })
+        return
+      }
+      const routeId = feature.properties?.route_id
       if (typeof routeId === 'string') {
         onSelectRoute(routeId)
       }
     },
-    [onSelectRoute],
+    [onSelectRoute, plan, selectedRouteId],
   )
 
-  const firstRoute = plan?.routes[0]
-  const coordinates = firstRoute?.geometry.coordinates
+  const coordinates = plan?.routes[0]?.geometry.coordinates
 
   return (
     <div className={styles.container}>
@@ -62,21 +87,31 @@ export function TripMap({ plan, bounds, selectedRouteId, onSelectRoute }: TripMa
         initialViewState={INITIAL_VIEW}
         mapStyle={OPENFREEMAP_STYLE}
         attributionControl={false}
-        interactiveLayerIds={loaded ? ROUTE_CLICK_LAYERS : undefined}
+        interactiveLayerIds={loaded ? INTERACTIVE_LAYERS : undefined}
         cursor={hovering ? 'pointer' : undefined}
         onLoad={(event) => {
           setLabelLayerId(firstSymbolLayerId(event.target))
           setLoaded(true)
         }}
         onClick={handleClick}
+        onMouseMove={checkpointHover.update}
         onMouseEnter={() => setHovering(true)}
-        onMouseLeave={() => setHovering(false)}
+        onMouseLeave={() => {
+          setHovering(false)
+          checkpointHover.clear()
+        }}
       >
         {loaded && plan && (
-          <RouteLayers routes={plan.routes} selectedId={selectedRouteId} beforeId={labelLayerId} />
+          <>
+            <RouteLayers routes={plan.routes} selectedId={selectedRouteId} beforeId={labelLayerId} />
+            <CheckpointLayer route={selectedRoute} beforeId={labelLayerId} />
+          </>
         )}
         {coordinates && coordinates.length > 0 && (
           <EndpointMarkers origin={coordinates[0]} destination={coordinates[coordinates.length - 1]} />
+        )}
+        {popupCheckpoint && (
+          <CheckpointPopup checkpoint={popupCheckpoint} onClose={() => setOpenCheckpoint(null)} />
         )}
         <NavigationControl position="bottom-right" showCompass={false} />
         <AttributionControl position="bottom-right" compact customAttribution={ATTRIBUTION} />
