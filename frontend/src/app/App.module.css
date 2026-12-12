@@ -1,0 +1,50 @@
+.layout {
+  position: relative;
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+}
+
+.panel {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: var(--panel-width);
+  flex-shrink: 0;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+  overflow-y: auto;
+}
+
+.header {
+  padding: var(--space-4) var(--space-5) var(--space-2);
+}
+
+.title {
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.mapArea {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: var(--color-map-placeholder);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .panel {
+    width: 100%;
+    max-height: 55vh;
+  }
+
+  .mapArea {
+    min-height: 45vh;
+  }
+}
