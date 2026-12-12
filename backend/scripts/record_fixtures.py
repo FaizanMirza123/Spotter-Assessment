@@ -10,6 +10,7 @@ from typing import Any
 
 import django
 import httpx
+from django.core.cache import cache
 
 from domain.detours import detour_points
 from domain.geo import Coordinate
@@ -17,10 +18,12 @@ from integrations.errors import RouteNotFound, UpstreamError
 from integrations.here_geocoding import suggest_places
 from integrations.here_routing import fetch_detour_route, fetch_truck_routes
 from integrations.http import create_client
+from integrations.open_meteo import fetch_series
 from scripts.fixture_recorder import (
     FIXTURES_DIR,
     ExchangeRecorder,
     FixtureWriter,
+    open_meteo_map,
     recording_client,
 )
 
@@ -31,6 +34,10 @@ ORIGIN = Coordinate(lat=39.7392, lng=-104.9903)
 DESTINATION = Coordinate(lat=41.8781, lng=-87.6298)
 NO_MATCH_ORIGIN = Coordinate(lat=30.0, lng=-140.0)
 LOAD_WEIGHT_LB = 42_000
+FORECAST_FIXTURES = {
+    "forecast_two_locations": (Coordinate(39.7, -105.0), Coordinate(41.9, -87.6)),
+    "forecast_single_location": (Coordinate(39.7, -105.0),),
+}
 
 
 class Session:
@@ -112,9 +119,18 @@ def record_routes(session: Session) -> None:
     )
 
 
+def record_forecast(session: Session) -> None:
+    now = datetime.now(UTC)
+    for name, coordinates in FORECAST_FIXTURES.items():
+        cache.clear()
+        fetch_series(coordinates, now, session.client, cache)
+        session.writer.write(f"open_meteo/{name}.json", open_meteo_map(session.recorder.take()))
+
+
 SUBCOMMANDS: dict[str, Callable[[Session], None]] = {
     "autosuggest": record_autosuggest,
     "routes": record_routes,
+    "forecast": record_forecast,
 }
 
 
