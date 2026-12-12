@@ -1,0 +1,32 @@
+.error {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: var(--space-3);
+  margin: var(--space-4) var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: #fce8e6;
+  color: #c5221f;
+}
+
+.icon {
+  margin-top: 1px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--font-size-md);
+  font-weight: 500;
+}
+
+.details {
+  padding-left: var(--space-4);
+  font-size: var(--font-size-sm);
+  color: #a50e0e;
+}

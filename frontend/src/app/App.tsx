@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { PlanRequest, PlanResponse } from '../api/types.ts'
+import { ErrorMessage } from '../components/feedback/ErrorMessage.tsx'
+import { LoadingOverlay } from '../components/feedback/LoadingOverlay.tsx'
 import { MapStatus } from '../components/feedback/MapStatus.tsx'
 import { MapLegend } from '../components/map/MapLegend.tsx'
 import { TripMap } from '../components/map/TripMap.tsx'
@@ -60,8 +62,13 @@ export function App() {
       <aside className={styles.panel} aria-label="Trip planner">
         <header className={styles.header}>
           <h1 className={styles.title}>Truck Route Safety Planner</h1>
+          <p className={styles.subtitle}>
+            Compare up to three truck routes by the forecast weather along the way.
+          </p>
         </header>
         <TripForm pending={planMutation.isPending} onSubmit={submitPlan} />
+        {planMutation.isPending && <LoadingOverlay message="Finding safe routes and checking the forecast…" />}
+        {planMutation.isError && <ErrorMessage error={planMutation.error} />}
         {plan && recommended && (
           <>
             <RecommendationBanner
