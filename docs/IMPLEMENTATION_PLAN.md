@@ -828,11 +828,15 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
 - Tests: `q` too short → 400 envelope; happy path with mocked integration; upstream 429 → 503.
 
 **C20 `feat(api): add trip planning endpoint`**
-- `serializers/trips.py`: request validation (§7.3, D-17, D-18 using `timezone.now()` from the
-  view context), response serializer producing exactly §7.3 shape (miles rounded to 0.1, average
-  to 0.01, coordinates `[lng, lat]` rounded to 5 decimals).
-- `views/trips.py` (`throttle_scope = "plan"`): builds dependencies (httpx client, cache,
-  `settings.HERE_API_KEY`) and calls `plan_trip`.
+- `serializers/fields.py`: `DepartureTimeField` (rejects naive datetimes, enforces D-18 against
+  `context["now_utc"]`, returns UTC) and `load_weight_field()` (D-17), shared with C21.
+- `serializers/trips.py`: request validation (§7.3) with `to_trip_request()`;
+  `presenters/trip_plan.py` + `presenters/formatting.py` produce exactly the §7.3 shape (miles
+  rounded to 0.1, average to 0.01, coordinates `[lng, lat]` rounded to 5 decimals, mph to 1 and
+  inches to 3 decimals, seconds to integers).
+- `views/trips.py` (`throttle_scope = "plan"`): reads `timezone.now()` once, builds dependencies
+  via `api/dependencies.py` (`HereRouting` adapter added to `integrations/here_routing.py`) and
+  calls `plan_trip`.
 - Tests: each validation rule → 400 with field error; happy path (service patched with a
   `TripPlan` built from fixtures) → shape matches §7.3 keys exactly; `RouteNotFound` → 422.
 
@@ -1308,10 +1312,10 @@ tests assert **invariants** over fixtures, not specific weather values.
   equal §7.3; miles have ≤ 1 decimal; coordinates are `[lng, lat]` with ≤ 5 decimals
 - `test_plan_rejects_invalid_input` parametrised → 400 with the named field in `details`:
   missing `origin`; `lat` 91; `lng` −181; `load_weight_lb` −1 and 80,001; interval 30; naive
-  `departure_time`; departure now − 16 min; departure now + 7 days + 1 min; origin ==
-  destination (`non_field_errors`)
-- `test_plan_request_serializer_accepts_boundaries` (serializer directly, `context={"now_utc": …}`):
-  load 0 and 80,000; departure now − 15 min and now + 7 days
+  `departure_time`; origin == destination (`non_field_errors`)
+- `test_departure_window_boundaries` (serializer directly, `context={"now_utc": …}`): now − 16
+  min rejected, now − 15 min accepted, now + 7 days accepted, now + 7 days + 1 min rejected
+- `test_plan_request_serializer_accepts_load_boundaries`: load 0 and 80,000
 - `test_no_route_maps_to_422` (recorded no-match payload)
 - `test_here_rate_limit_maps_to_503`
 - `test_weather_outage_maps_to_502` (Open-Meteo 500 twice)

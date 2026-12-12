@@ -10,12 +10,31 @@ import httpx
 import respx
 
 from domain.geo import Coordinate
-from integrations.here_routing import ParsedRoute, parse_routes
+from integrations.here_routing import ROUTES_URL, ParsedRoute, parse_routes
 from integrations.open_meteo import FORECAST_URL
 from tests.fixture_files import load_fixture
 
 MAIN_FIXTURE = "here/routes_denver_chicago.json"
 DETOURS_FIXTURE = "here/detours_denver_chicago.json"
+
+
+def serve_here(router: respx.MockRouter) -> respx.Route:
+    def respond(request: httpx.Request) -> httpx.Response:
+        via = request.url.params.get("via")
+        if via is None:
+            record = load_fixture(MAIN_FIXTURE)
+        else:
+            matches = [
+                d["record"]
+                for d in _detour_records()
+                if d["record"]["request"]["params"]["via"] == via
+            ]
+            if not matches:
+                raise AssertionError(f"no recorded HERE detour for via={via}")
+            record = matches[0]
+        return httpx.Response(record["status_code"], json=record["body"])
+
+    return router.get(ROUTES_URL).mock(side_effect=respond)
 
 
 def serve_open_meteo(router: respx.MockRouter, mapping: dict[str, Any]) -> respx.Route:

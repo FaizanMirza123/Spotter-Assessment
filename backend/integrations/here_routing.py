@@ -146,3 +146,32 @@ def fetch_detour_route(
         return parse_routes(payload, source="detour")[0]
     except RouteNotFound:
         return None
+
+
+@dataclass(frozen=True, slots=True)
+class HereRouting:
+    client: httpx.Client
+    api_key: str
+
+    def fetch_truck_routes(
+        self,
+        origin: Coordinate,
+        destination: Coordinate,
+        departure_utc: datetime,
+        load_weight_lb: int,
+    ) -> list[ParsedRoute]:
+        return fetch_truck_routes(
+            origin, destination, departure_utc, load_weight_lb, self.client, self.api_key
+        )
+
+    def fetch_detour_route(
+        self,
+        origin: Coordinate,
+        destination: Coordinate,
+        via: Coordinate,
+        departure_utc: datetime,
+        load_weight_lb: int,
+    ) -> ParsedRoute | None:
+        return fetch_detour_route(
+            origin, destination, via, departure_utc, load_weight_lb, self.client, self.api_key
+        )
