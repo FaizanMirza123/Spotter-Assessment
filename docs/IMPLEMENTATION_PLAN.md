@@ -261,7 +261,7 @@ for miles, 2 for average, `Xh Ym` for durations):
 - `"Fewest No-Travel miles: {W} vs {R} mi on {R.label}"`
 - `"Fewest Severe miles: {W} vs {R} mi on {R.label}"`
 - `"Fewest High miles: {W} vs {R} mi on {R.label}"`
-- `"Lowest average risk: {W} vs {R} on {R.label}"`
+- `"Lowest average risk: {W} vs {R} on {R.label}"` (a missing average is written `unknown`)
 - `"Shortest travel time: {W} vs {R} on {R.label}"`
 - All equal: `"Tied with {R.label} on every criterion; kept HERE's preferred route"`
 - Only one route: `"Only available route"`

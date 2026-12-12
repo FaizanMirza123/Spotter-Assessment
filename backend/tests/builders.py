@@ -5,8 +5,9 @@ from datetime import UTC, datetime, timedelta
 
 from domain.checkpoints import Checkpoint
 from domain.geo import EARTH_RADIUS_M, Coordinate, cumulative_distances_m
+from domain.ranking import RankedRoute
 from domain.risk import RiskAssessment, RiskLevel
-from domain.summary import AssessedCheckpoint
+from domain.summary import AssessedCheckpoint, RouteSummary
 from domain.timeline import RouteTimeline, SectionInput, SpanInput, build_timeline
 from domain.units import miles_to_meters
 from domain.weather import WeatherReading
@@ -88,3 +89,27 @@ def assessed(level: RiskLevel | None, owned_mi: float) -> AssessedCheckpoint:
         eta_utc=DEPARTURE_UTC,
     )
     return assess_checkpoint(checkpoint, level)
+
+
+def ranked(
+    label: str,
+    no_travel: float = 0,
+    severe: float = 0,
+    high: float = 0,
+    average: float | None = 0.0,
+    duration_s: float = 0,
+    here_order: int = 0,
+) -> RankedRoute:
+    summary = RouteSummary(
+        no_travel_mi=no_travel,
+        severe_mi=severe,
+        high_mi=high,
+        moderate_mi=0.0,
+        low_mi=0.0,
+        unknown_mi=0.0,
+        average_risk=average,
+        max_level=None,
+    )
+    return RankedRoute(
+        route_key=label, label=label, summary=summary, duration_s=duration_s, here_order=here_order
+    )
