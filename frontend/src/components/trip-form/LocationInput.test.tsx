@@ -109,4 +109,19 @@ describe('LocationInput', () => {
 
     expect(onChange).toHaveBeenLastCalledWith(null)
   })
+
+  it('never looks up the label that was just selected', async () => {
+    const { fetchMock, user, input } = setup()
+    const [first] = geocodeFixture.suggestions
+
+    await user.type(input, 'Denver')
+    await screen.findAllByRole('option')
+    await user.keyboard('{ArrowDown}{Enter}')
+    await advance(300)
+    await user.type(input, 'x')
+    await advance(300)
+
+    const selectedLabelUrl = `/api/geocode/suggest?${new URLSearchParams({ q: first.label })}`
+    expect(fetchMock.mock.calls.map(([url]) => url)).not.toContain(selectedLabelUrl)
+  })
 })

@@ -25,16 +25,19 @@ export function LocationInput({ label, placeholder, value, onChange, error }: Lo
   const listId = `${id}-listbox`
   const errorId = `${id}-error`
   const [text, setText] = useState(value?.label ?? '')
+  const [selectedLabel, setSelectedLabel] = useState<string | null>(value?.label ?? null)
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const debounced = useDebouncedValue(text, DEBOUNCE_MS)
-  const suggestions = useLocationSuggestions(value ? '' : debounced)
+  const query = value || debounced === selectedLabel ? '' : debounced
+  const suggestions = useLocationSuggestions(query)
   const expanded = open && suggestions.length > 0
   const optionId = (index: number) => `${id}-option-${index}`
 
   function select(suggestion: PlaceSuggestion) {
     onChange({ label: suggestion.label, lat: suggestion.lat, lng: suggestion.lng })
     setText(suggestion.label)
+    setSelectedLabel(suggestion.label)
     setOpen(false)
     setActiveIndex(-1)
   }
