@@ -983,7 +983,11 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
   controls raised above it. Below 900 px the layer menu becomes icon-only and the legend hides.
 
 **C30 `feat(frontend): polish loading, errors, empty states and accessibility`**
-- `LoadingOverlay` during planning; `ErrorMessage` maps `ApiError.code` → friendly text
+- `LoadingOverlay` during planning (Google-style indeterminate progress bar under the form);
+  `ErrorMessage` maps `ApiError.code` → friendly text via the pure `domain/apiErrorText.ts`
+  (`route_not_found` also shows HERE's own explanation; validation errors list each field
+  message with a readable field name). A one-line panel subtitle explains the app before the
+  first search.
   (`route_not_found`, `upstream_rate_limited` "Weather/route provider is busy; retry in a
   minute", `upstream_unavailable`, `throttled`, `network_error`, `unexpected_response`,
   `validation_error` field messages).

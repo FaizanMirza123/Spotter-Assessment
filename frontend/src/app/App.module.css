@@ -27,6 +27,12 @@
   color: var(--color-text);
 }
 
+.subtitle {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
 .mapArea {
   position: relative;
   flex: 1;
