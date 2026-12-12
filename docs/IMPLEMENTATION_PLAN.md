@@ -869,8 +869,9 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
 **C23 `feat(frontend): add risk, formatting and timeline domain utilities`**
 - `domain/risk.ts`, `domain/format.ts` (`formatMiles` via `Intl.NumberFormat('en-US')`,
   `formatDuration` → `"14h 02m"` (nearest minute), `formatOffset(hours)` → `"+1h 15m"`,
-  `formatLocalDateTime` with `Intl.DateTimeFormat(undefined, {dateStyle:'medium',
-  timeStyle:'short', timeZoneName:'short'})`), `domain/timeline.ts`
+  `formatLocalDateTime` / `formatClock` / `formatDay` with explicit `Intl.DateTimeFormat`
+  components (`weekday`, `month`, `day`, `hour`, `minute`, `timeZoneName: 'short'`);
+  `dateStyle`/`timeStyle` cannot be combined with `timeZoneName` and throw a `TypeError`), `domain/timeline.ts`
   (`frameIndexAt(frameTimesMs, timeMs)` per D-24, `truckPositionAt(samples, secondsSinceDeparture)`
   per D-26 using binary search), `domain/heatmap.ts` (`toHeatmapGeoJson(cells, cellSizeDeg)`
   building square polygons with flat properties `r0..r48`, `g0..g48`, `p0..p48`, `s0..s48`;
@@ -1416,7 +1417,8 @@ helper `src/test/fixtures/index.ts`.
 - `toHeatmapGeoJson` builds one closed square per cell: centre `(-100.125, 40.125)`, size 0.25 →
   ring corners at ±0.125, 5 positions, first == last
 - `toHeatmapGeoJson` flattens arrays into `r0..r48`, `g0..g48`, `p0..p48`, `s0..s48` and keeps `null`
-- `heatmapFillColor` evaluated with `expression.createExpression(...).value.evaluate({ zoom: 0 }, feature)`
+- `heatmapFillColor` evaluated with `createExpression(expr, 'fill-color', colorPropertySpec).value.evaluate({ zoom: 0 }, feature)`
+  (style-spec v27 signature: the second argument is the property key)
   from `@maplibre/maplibre-gl-style-spec`, compared to `Color.parse(<§5.1 hex>)`:
   - gust table: `24.99 → low`, `25 → moderate`, `55 → no_travel`
   - rain table: `0.25 → high`, `1.00 → severe`, `1.0001 → no_travel`
