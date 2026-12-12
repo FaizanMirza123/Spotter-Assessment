@@ -1,0 +1,13 @@
+{
+  "departure_utc": "2026-12-13T15:00:00Z",
+  "destination": {
+    "lat": 41.8781,
+    "lng": -87.6298
+  },
+  "load_weight_lb": 42000,
+  "origin": {
+    "lat": 39.7392,
+    "lng": -104.9903
+  },
+  "routes_recorded_at_utc": "2026-12-12T18:45:43Z"
+}

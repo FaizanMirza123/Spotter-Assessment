@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from datetime import datetime
+from typing import Any
 
 import pytest
 import respx
 from django.core.cache import cache
 from rest_framework.test import APIClient
+
+from tests.fixture_files import load_fixture
 
 
 @pytest.fixture(autouse=True)
@@ -22,3 +26,13 @@ def clear_cache() -> None:
 @pytest.fixture
 def api_client() -> APIClient:
     return APIClient()
+
+
+@pytest.fixture(scope="session")
+def recording() -> dict[str, Any]:
+    return load_fixture("recording.json")
+
+
+@pytest.fixture(scope="session")
+def recorded_departure_utc(recording: dict[str, Any]) -> datetime:
+    return datetime.fromisoformat(recording["departure_utc"])

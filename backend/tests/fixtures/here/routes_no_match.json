@@ -1,0 +1,28 @@
+{
+  "body": {
+    "notices": [
+      {
+        "code": "couldNotMatchOrigin",
+        "severity": "critical",
+        "title": "Route calculation failed: Couldn't match origin."
+      }
+    ],
+    "routes": []
+  },
+  "request": {
+    "params": {
+      "alternatives": "3",
+      "departureTime": "2026-12-13T15:00:00Z",
+      "destination": "41.8781,-87.6298",
+      "lang": "en-US",
+      "origin": "30.0,-140.0",
+      "return": "polyline,summary,routeLabels",
+      "spans": "length,duration,maxSpeed",
+      "transportMode": "truck",
+      "vehicle[currentWeight]": "34927",
+      "vehicle[grossWeight]": "34927"
+    },
+    "path": "/v8/routes"
+  },
+  "status_code": 200
+}
