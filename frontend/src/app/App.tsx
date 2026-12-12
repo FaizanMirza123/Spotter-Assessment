@@ -13,6 +13,7 @@ import { TripForm } from '../components/trip-form/TripForm.tsx'
 import type { HeatmapVariable } from '../domain/heatmap.ts'
 import { routeBounds } from '../domain/routeGeojson.ts'
 import { HOUR_MS, MAX_OFFSET_HOURS, frameIndexAt } from '../domain/timeline.ts'
+import { useBackendWarmup } from '../hooks/useBackendWarmup.ts'
 import { useCorridorWeather } from '../hooks/useCorridorWeather.ts'
 import { usePlanTrip } from '../hooks/usePlanTrip.ts'
 import { usePlayback } from '../hooks/usePlayback.ts'
@@ -24,6 +25,7 @@ interface RouteSelection {
 }
 
 export function App() {
+  useBackendWarmup()
   const planMutation = usePlanTrip()
   const plan = planMutation.data ?? null
   const corridorQuery = useCorridorWeather(plan)
