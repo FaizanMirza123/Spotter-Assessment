@@ -955,9 +955,13 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
   0.45, `fill-color` = `heatmapFillColor(variable, frame)`, inserted with `beforeId` below route
   layers. Changing the frame or variable must change **only** the paint property (react-map-gl
   diffs it into `setPaintProperty`); the source data must not be re-sent.
-- `HeatmapVariablePicker` (Risk / Wind gust / Rain / Snow) and `MapLegend` (levels for current
-  variable; wind legend states "not load-adjusted").
-- Heatmap loading state shown as a small inline status on the map, not blocking routes.
+- `HeatmapVariablePicker` (Risk / Wind gust / Rain / Snow; D-35 Windy-style menu top-right of the
+  map) and `MapLegend` (colour-scale bar bottom-left; labels from `domain/legend.ts` mirroring
+  the assignment table; wind legend states "not load-adjusted"; risk legend names the load).
+- Heatmap loading/error state shown as a small `MapStatus` pill at the top centre of the map,
+  never blocking routes. `useCorridorWeather` uses react-query `skipToken` until a plan exists.
+- The heatmap `<Layer>` uses `beforeId = route-alternates-casing` so it always sits beneath the
+  routes even though it mounts after them (verified: layer index directly below the casing).
 - Ref: https://maplibre.org/maplibre-gl-js/docs/API/classes/Map/#setpaintproperty
 
 **C29 `feat(frontend): add forecast time slider with moving trucks`**

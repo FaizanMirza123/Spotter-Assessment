@@ -34,6 +34,36 @@
   background: var(--color-map-placeholder);
 }
 
+.topCenter,
+.topRight,
+.bottomLeft {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.topCenter > *,
+.topRight > *,
+.bottomLeft > * {
+  pointer-events: auto;
+}
+
+.topCenter {
+  top: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.topRight {
+  top: var(--space-4);
+  right: var(--space-4);
+}
+
+.bottomLeft {
+  bottom: var(--space-4);
+  left: var(--space-4);
+}
+
 @media (max-width: 900px) {
   .layout {
     flex-direction: column;

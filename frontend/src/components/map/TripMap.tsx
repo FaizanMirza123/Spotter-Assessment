@@ -7,12 +7,14 @@ import {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre'
-import type { PlanResponse } from '../../api/types.ts'
+import type { CorridorResponse, PlanResponse } from '../../api/types.ts'
+import type { HeatmapVariable } from '../../domain/heatmap.ts'
 import type { Bounds } from '../../domain/routeGeojson.ts'
 import { useFeatureHover } from '../../hooks/useFeatureHover.ts'
 import { CheckpointLayer } from './CheckpointLayer.tsx'
 import { CheckpointPopup } from './CheckpointPopup.tsx'
 import { EndpointMarkers } from './EndpointMarkers.tsx'
+import { HeatmapLayer } from './HeatmapLayer.tsx'
 import { loadMapLibrary } from './mapLibrary.ts'
 import {
   ATTRIBUTION,
@@ -31,6 +33,9 @@ interface TripMapProps {
   bounds: Bounds | null
   selectedRouteId: string | null
   onSelectRoute: (routeId: string) => void
+  corridor: CorridorResponse | undefined
+  heatmapVariable: HeatmapVariable
+  frame: number
 }
 
 interface OpenCheckpoint {
@@ -39,7 +44,15 @@ interface OpenCheckpoint {
   index: number
 }
 
-export function TripMap({ plan, bounds, selectedRouteId, onSelectRoute }: TripMapProps) {
+export function TripMap({
+  plan,
+  bounds,
+  selectedRouteId,
+  onSelectRoute,
+  corridor,
+  heatmapVariable,
+  frame,
+}: TripMapProps) {
   const mapRef = useRef<MapRef>(null)
   const [loaded, setLoaded] = useState(false)
   const [labelLayerId, setLabelLayerId] = useState<string | undefined>()
@@ -105,6 +118,14 @@ export function TripMap({ plan, bounds, selectedRouteId, onSelectRoute }: TripMa
           <>
             <RouteLayers routes={plan.routes} selectedId={selectedRouteId} beforeId={labelLayerId} />
             <CheckpointLayer route={selectedRoute} beforeId={labelLayerId} />
+            {corridor && (
+              <HeatmapLayer
+                corridor={corridor}
+                cellSizeDeg={plan.corridor.cell_size_deg}
+                variable={heatmapVariable}
+                frame={frame}
+              />
+            )}
           </>
         )}
         {coordinates && coordinates.length > 0 && (

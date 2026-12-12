@@ -9,12 +9,14 @@ export const ATTRIBUTION = 'Weather data by Open-Meteo.com (CC BY 4.0) · Routin
 export const FIT_PADDING = { top: 60, right: 72, bottom: 140, left: 60 }
 
 export const SOURCE_IDS = {
+  heatmap: 'corridor-heatmap',
   routes: 'routes',
   riskSegments: 'risk-segments',
   checkpoints: 'checkpoints',
 } as const
 
 export const LAYER_IDS = {
+  heatmap: 'corridor-heatmap',
   alternatesCasing: 'route-alternates-casing',
   alternates: 'route-alternates',
   selectedCasing: 'route-selected-casing',
