@@ -550,7 +550,7 @@ Each array has exactly 49 entries (D-24). Values may be `null` / `"unknown"`.
 | `alternatives` | `3` (main call) / `0` (detour call) |
 | `via` | detour only: `{lat},{lng}!passThrough=true` |
 | `return` | `polyline,summary,routeLabels` |
-| `spans` | `length,duration` |
+| `spans` | `length,duration,maxSpeed` (HERE only splits spans where a requested *attribute* changes; with `length,duration` alone a route is a single span and every ETA would assume one flat average speed. `maxSpeed` splits at speed-limit changes: ~38 spans for Denver→Chicago, 12–75 mph, +5 KB; verified in C14) |
 | `vehicle[grossWeight]`, `vehicle[currentWeight]` | kg per D-16 |
 | `lang` | `en-US` |
 | `apiKey` | `HERE_API_KEY` |
@@ -559,8 +559,8 @@ Fields consumed: `routes[].sections[].{departure.time, arrival.time, summary.len
 summary.duration, polyline, spans[].{offset,length,duration}, notices[].{code,title,severity}}`,
 `routes[].routeLabels[].name.value`. Empty `routes` ⇒ `RouteNotFound` with the first notice title.
 Note: `truck[...]` params are **deprecated**; use `vehicle[...]`.
-If httpx's percent-encoding of `[`, `]`, `!` is rejected by HERE (verify while recording the
-fixture), build the query string manually with those characters unescaped.
+If httpx's percent-encoding of `[`, `]`, `!` is rejected by HERE (verified in C14: it is
+accepted), build the query string manually with those characters unescaped.
 
 ### 8.2 HERE autosuggest
 `GET https://autosuggest.search.hereapi.com/v1/autosuggest`
@@ -1008,15 +1008,15 @@ This is the **only** permitted `noqa` in the codebase.
 | `clear_cache` | function, **autouse** | `django.core.cache.cache.clear()` before each test (also resets DRF throttle counters). |
 | `api_client` | function | `rest_framework.test.APIClient()` |
 | `recording` | session (added in C14) | parsed `tests/fixtures/recording.json` |
-| `recorded_now_utc` | session (added in C14) | `recording["weather_recorded_at_utc"]` as aware datetime |
+| `recorded_now_utc` | session (added in C17, when `weather_recorded_at_utc` is first recorded) | `recording["weather_recorded_at_utc"]` as aware datetime |
 | `recorded_departure_utc` | session (added in C14) | `recording["departure_utc"]` as aware datetime |
 
 `tests/fixture_files.py` (added in C13): `load_fixture(relative_path: str) -> Any` (reads
 `tests/fixtures/<relative_path>` as JSON), `recorded_response(record) -> httpx.Response` (builds a
 response from a recorded `{status_code, body}`; used for HERE and Open-Meteo records).
 
-`tests/recorded.py` (grows with the commits that need it):
-- C14: `parsed_recorded_routes() -> list[ParsedRoute]`, `parsed_recorded_detours() ->
+`tests/recorded.py` (grows with the commits that need it; created in C16, its first user):
+- C16: `parsed_recorded_routes() -> list[ParsedRoute]`, `parsed_recorded_detours() ->
   dict[tuple[float, str], ParsedRoute | None]`.
 - C16: `FakeRouting(main: list[ParsedRoute], detours: dict[...])` implementing the routing
   protocol and recording calls in `.calls` (`("main",)` / `("detour", fraction, side)`).
@@ -1212,6 +1212,7 @@ tests assert **invariants** over fixtures, not specific weather values.
   `vehicle[grossWeight]` and `vehicle[currentWeight]` == `34927`; `departureTime` ends in `Z`.
 - `test_detour_request_uses_pass_through_via`: `via == "{lat},{lng}!passThrough=true"`,
   `alternatives == 0`
+- `test_detour_without_route_returns_none` (recorded no-match payload)
 - `test_recorded_routes_time_matches_here_summary`: for every recorded route, timeline total
   time == Σ `summary.duration` (± 1 s)
 - `test_recorded_routes_length_matches_here_summary`: haversine total within 0.5 % of Σ `summary.length`
