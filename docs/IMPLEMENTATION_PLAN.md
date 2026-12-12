@@ -773,10 +773,16 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
 ### Phase 4: Services
 
 **C16 `feat(services): resolve three distinct truck route options`**
-- `route_options.py`: `RouteOptions(routes: tuple[RouteCandidate,...], notices: tuple[str,...])`,
-  `get_route_options(origin, destination, departure_utc, load_weight_lb, routing) -> RouteOptions`
-  where `routing` is a small protocol with `fetch_truck_routes` / `fetch_detour_route` (lets tests
-  pass a fake built from recorded fixtures).
+- `services/providers.py`: `RoutingProvider` (`fetch_truck_routes`, `fetch_detour_route`, client
+  and key bound by the adapter) and `WeatherProvider` (`series_for(coordinates, now_utc)`, keyed
+  by the **requested** coordinates) protocols. Adapters live next to their clients:
+  `OpenMeteoWeather` (C17) and `HereRouting` (C20).
+- `route_options.py`: `RouteOption(id, label, candidate)`,
+  `RouteOptions(routes: tuple[RouteOption,...], notices: tuple[str,...])`,
+  `get_route_options(origin, destination, departure_utc, load_weight_lb, routing) -> RouteOptions`.
+  Detours are best-effort: an `UpstreamError` skips that detour, `UpstreamRateLimited` stops
+  further detours. If every HERE route is restricted ⇒ `RouteNotFound`. A label already used by
+  an earlier route gets ` (Route n)` appended.
 - Tests: 3 distinct HERE routes → no detour calls; 1 critical + 1 duplicate → detours used in
   §5.9 order; detour longer than 1.5× rejected; still < 3 → notice text exact.
 
@@ -1017,9 +1023,10 @@ response from a recorded `{status_code, body}`; used for HERE and Open-Meteo rec
 
 `tests/recorded.py` (grows with the commits that need it; created in C16, its first user):
 - C16: `parsed_recorded_routes() -> list[ParsedRoute]`, `parsed_recorded_detours() ->
-  dict[tuple[float, str], ParsedRoute | None]`.
-- C16: `FakeRouting(main: list[ParsedRoute], detours: dict[...])` implementing the routing
-  protocol and recording calls in `.calls` (`("main",)` / `("detour", fraction, side)`).
+  list[ParsedRoute | None]` (recorded §5.9 order), `recorded_main_body()` /
+  `recorded_detour_body(i)` (deep copies for one-field edits),
+  `FakeRouting(main, detours)` answering detour calls in call order and recording
+  `.calls` / `.detour_vias`.
 - C17: `serve_open_meteo(router, mapping)` registers a respx side effect on
   `https://api.open-meteo.com/v1/forecast` that answers from a recorded map keyed by
   `"{latitude param}|{longitude param}"` and fails the test on unknown keys.
