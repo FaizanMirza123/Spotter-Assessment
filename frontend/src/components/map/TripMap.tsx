@@ -26,6 +26,7 @@ import {
   firstSymbolLayerId,
 } from './mapStyle.ts'
 import { RouteLayers } from './RouteLayers.tsx'
+import { TruckLayer } from './TruckLayer.tsx'
 import styles from './TripMap.module.css'
 
 interface TripMapProps {
@@ -36,6 +37,7 @@ interface TripMapProps {
   corridor: CorridorResponse | undefined
   heatmapVariable: HeatmapVariable
   frame: number
+  offsetHours: number
 }
 
 interface OpenCheckpoint {
@@ -52,6 +54,7 @@ export function TripMap({
   corridor,
   heatmapVariable,
   frame,
+  offsetHours,
 }: TripMapProps) {
   const mapRef = useRef<MapRef>(null)
   const [loaded, setLoaded] = useState(false)
@@ -126,6 +129,7 @@ export function TripMap({
                 frame={frame}
               />
             )}
+            <TruckLayer routes={plan.routes} selectedId={selectedRouteId} offsetHours={offsetHours} />
           </>
         )}
         {coordinates && coordinates.length > 0 && (

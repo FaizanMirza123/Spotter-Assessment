@@ -34,7 +34,7 @@ export const HeatmapVariablePicker = memo(function HeatmapVariablePicker({
           onClick={() => onChange(option)}
         >
           <Icon className={styles.icon} />
-          <span>{label}</span>
+          <span className={styles.label}>{label}</span>
         </button>
       ))}
     </div>

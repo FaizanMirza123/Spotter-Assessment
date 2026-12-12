@@ -965,14 +965,22 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
 - Ref: https://maplibre.org/maplibre-gl-js/docs/API/classes/Map/#setpaintproperty
 
 **C29 `feat(frontend): add forecast time slider with moving trucks`**
-- `TimeSlider`: range 0–48 h, step 0.25, shows `+Xh Ym` and absolute local time of the current
-  frame; play/pause button; keyboard accessible.
-- `usePlayback`: `requestAnimationFrame` loop, 1 simulated hour per 0.5 s, stops at 48.
+- `TimeSlider` (D-35 Windy-style bottom bar): range 0–48 h, step 0.25, round play/pause button
+  (`aria-pressed`), hour track with local day labels, and a bubble above the thumb showing the
+  actual time (`departure + h`) plus `+Xh Ym · forecast <covering hour>` (D-24). Keyboard:
+  arrows ±15 min, PageUp/PageDown ±6 h, Home/End; handled in `onKeyDown` so behaviour does not
+  depend on the browser's native range stepping.
+- `usePlayback`: `requestAnimationFrame` loop, 1 simulated hour per 0.5 s, stops at 48; pressing
+  play at 48 h restarts from 0. `App` resets playback in its submit handler (no effect).
 - `TruckLayer`: one `symbol`/`circle` feature per route at `truckPositionAt`; selected route
   truck emphasised; tooltip "Arrived" after arrival.
 - Performance rules: slider state lives in `App`; `RouteList`, `RouteLayers`, `CheckpointLayer`
   are `memo` and receive no slider props; only `HeatmapLayer` (paint) and `TruckLayer` (3-point
-  source) update per tick.
+  source) update per tick. Measured in C29 (Denver→Chicago, 220 cells): over 12 simulated hours
+  of playback the heatmap source `setData` ran **0** times and its paint changed 13 times (once
+  per hour boundary); steady playback and slider dragging produced **no** long tasks > 50 ms.
+- Overlay layout: timeline along the map bottom; legend above it on the left; MapLibre bottom
+  controls raised above it. Below 900 px the layer menu becomes icon-only and the legend hides.
 
 **C30 `feat(frontend): polish loading, errors, empty states and accessibility`**
 - `LoadingOverlay` during planning; `ErrorMessage` maps `ApiError.code` → friendly text

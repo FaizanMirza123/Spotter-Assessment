@@ -13,6 +13,7 @@ export const SOURCE_IDS = {
   routes: 'routes',
   riskSegments: 'risk-segments',
   checkpoints: 'checkpoints',
+  trucks: 'trucks',
 } as const
 
 export const LAYER_IDS = {
@@ -22,6 +23,8 @@ export const LAYER_IDS = {
   selectedCasing: 'route-selected-casing',
   riskSegments: 'route-risk-segments',
   checkpoints: 'checkpoints',
+  trucks: 'trucks',
+  truckLabels: 'truck-labels',
 } as const
 
 export const INTERACTIVE_LAYERS = [
@@ -31,6 +34,8 @@ export const INTERACTIVE_LAYERS = [
 ]
 
 export const ALTERNATE_ROUTE_COLOR = '#9aa0a6'
+
+export const TRUCK_COLOR = '#1a73e8'
 
 export function firstSymbolLayerId(map: MapLibreMap): string | undefined {
   return map.getStyle().layers.find((layer) => layer.type === 'symbol')?.id
