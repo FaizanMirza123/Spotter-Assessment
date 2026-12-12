@@ -105,7 +105,6 @@ api (Django/DRF views, serializers)  ──►  services (use cases)  ──► 
 | httpx | `>=0.28,<0.30` | HTTP client |
 | flexpolyline | `==0.1.0` | decode HERE Flexible Polyline |
 | shapely | `>=2.1,<2.3` | line simplification only |
-| gunicorn | `>=23` | production WSGI server |
 | **dev:** pytest `>=9,<10`, pytest-django `>=4.14,<5`, respx `>=0.23,<0.24`, ruff `>=0.17,<0.18` | | |
 
 Files: `backend/requirements.txt`, `backend/requirements-dev.txt` (`-r requirements.txt` + dev).
@@ -174,7 +173,7 @@ variables and ≤ 2 weeks each).
 | D-31 | OpenAI | Not used. No requirement needs an LLM, and generated text would undermine deterministic, explainable recommendations. |
 | D-32 | Repo layout | Rename `Spotter-Assessment/` → `frontend/`, `Spotter-Backend/` → `backend/`, `Prompt` → `docs/assignment.md`. |
 | D-33 | API field casing | `snake_case` everywhere, including TS DTO types (no mapping layer). |
-| D-34 | Hosting | Backend on **Render free tier** (native Python runtime, no Docker needed), created from `render.yaml` settings and deployed from `develop`. The user deploys the frontend on Vercel (`https://spotter-assessment-beta.vercel.app`). |
+| D-34 | Hosting | Backend and frontend are two **Vercel Hobby** projects from the same repo and `main` branch: backend root `backend` with the Django preset (`https://spotter-assessment-ck7r.vercel.app`), frontend root `frontend` (`https://spotter-assessment-beta.vercel.app`). Render's free tier was tried first and dropped: Open-Meteo answered every forecast request from Render's shared outbound IP with 429 (other tenants had used up that IP's quota), while the same requests from Vercel succeed. |
 | D-35 | Visual design | Follow the two most popular references for this niche (layout and interaction patterns only, no logos/branding): **Google Maps Directions** for the trip panel (408 px white left panel with shadow; origin hollow-circle / destination red-pin inputs joined by a dotted line; outlined fields; pill option chips; blue pill primary button; route cards with bold duration, grey distance, "via …" label, green "Recommended", blue left bar on the selected card; alternates drawn grey and clickable) and **Windy.com** for the weather map (bottom timeline bar with round play button, hour track with day labels and a time bubble above the thumb; layer picker on the right; colour-scale legend bottom-right). Light theme, Google palette (`#1a73e8` accent, `#202124` text, `#5f6368` secondary, `#dadce0` borders), system font stack starting with Roboto (no web-font download). Risk colours stay as §5.1. |
 
 ---
@@ -1007,20 +1006,28 @@ Limitations (HOS breaks D-30, 7-day horizon, Open-Meteo shared-IP limits on PaaS
 
 **C32 `chore(deploy): add hosting configuration`** (D-34; committed before C31 so the README
 can carry the real service URL)
-Production settings via env only; `gunicorn config.wsgi`; frontend `VITE_API_BASE_URL` set at
-build time; CORS origin = deployed frontend URL. Note in README that Open-Meteo rate-limits per
-IP and PaaS IPs are shared (Open-Meteo terms), which the cache mitigates.
-- `render.yaml`: one free web service, `rootDir: backend`, branch `develop`,
-  `healthCheckPath: /api/health`, `PYTHON_VERSION=3.11.9` (Render defaults to a newer Python),
-  generated `DJANGO_SECRET_KEY`, `HERE_API_KEY` entered in the dashboard only (`sync: false`).
-- `backend/gunicorn.conf.py`: binds `0.0.0.0:$PORT`, 1 worker × 8 threads (gthread) so the
-  in-memory cache is shared and fits 512 MB; timeout 60 s covers slow upstream calls.
-- `settings.py`: `RENDER_EXTERNAL_HOSTNAME` appended to `ALLOWED_HOSTS`;
-  `SECURE_PROXY_SSL_HEADER`; `SECURE_HSTS_SECONDS` from env; `XFrameOptionsMiddleware`;
-  `security.W003` (no cookies → no CSRF) and `security.W008` (Render redirects to HTTPS at its
-  edge) silenced with the reason beside them.
-- Frontend `useBackendWarmup` pings `/api/health` on page load so a sleeping free-tier instance
-  starts waking while the user fills in the form.
+Production settings via env only; frontend `VITE_API_BASE_URL` set at build time; CORS origin =
+deployed frontend URL. Note in README that Open-Meteo rate-limits per IP and hosted IPs are
+shared (Open-Meteo terms), which the cache mitigates.
+- `settings.py`: `SECURE_PROXY_SSL_HEADER`; `SECURE_HSTS_SECONDS` from env;
+  `XFrameOptionsMiddleware`; `security.W003` (no cookies → no CSRF) and `security.W008` (the
+  hosting edge redirects to HTTPS) silenced with the reason beside them.
+- Frontend `useBackendWarmup` pings `/api/health` on page load so a cold backend starts while
+  the user fills in the form.
+- C32 first targeted Render (`render.yaml`, `gunicorn.conf.py`, `RENDER_EXTERNAL_HOSTNAME`).
+  After the Open-Meteo 429s described in D-34, **C33 `chore(deploy): move backend hosting to
+  Vercel`** removed that Render-only config and the `gunicorn` dependency. Vercel's Django
+  preset needs no config file: it installs `requirements.txt` and serves
+  `WSGI_APPLICATION` as one function.
+- Backend Vercel project settings: root `backend`, preset Django, build/output/install
+  overrides off; env `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`,
+  `DJANGO_ALLOWED_HOSTS=spotter-assessment-ck7r.vercel.app` (host only),
+  `CORS_ALLOWED_ORIGINS=https://spotter-assessment-beta.vercel.app` (full origin),
+  `HERE_API_KEY`, `DJANGO_SECURE_HSTS_SECONDS=31536000`.
+- Frontend Vercel project: root `frontend`, env
+  `VITE_API_BASE_URL=https://spotter-assessment-ck7r.vercel.app` (scheme included, no trailing
+  slash or `/api`; public by design, marked Config).
+- **C34 `docs: document Vercel deployment`** updates README and this plan.
 
 ---
 
@@ -1541,7 +1548,7 @@ fixture, one field changed per test)
 2. `git grep -n -E "TODO|FIXME|console\.log|print\(|ts-ignore|type: ignore|eslint-disable"`
    → no matches in source.
 3. `npm run build` then search `frontend/dist` for `apiKey` and `hereapi` → no matches.
-4. `git log --oneline` shows C01…C32 in order (C32 before C31, see C32), one concern each.
+4. `git log --oneline` shows C01…C34 in order (C32 before C31, see C32), one concern each.
 5. Manual run (both servers): Denver, CO → Chicago, IL, tomorrow 08:00, 42,000 lb, 25 mi:
    3 routes (or a notice explaining fewer), recommended badge + reason, checkpoints with
    popups, heatmap visible, slider drag stays smooth (no source re-upload: verify in Chrome
