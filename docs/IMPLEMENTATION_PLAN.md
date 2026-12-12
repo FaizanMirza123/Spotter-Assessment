@@ -290,7 +290,9 @@ If the winner has `no_travel_mi > 0`, add notice
 
 ### 5.10 Corridor grid
 Sample all routes every 5 mi. For each candidate size (D-23), mark cells whose centre is within
-30 mi (haversine) of any sample, scanning only the neighbouring cell window of each sample.
+30 mi (haversine) of any sample, scanning only the neighbouring cell window of each sample, and
+always mark the cell that **contains** each sample (on grids coarser than ~0.6° every nearby
+centre can be > 30 mi away, which would leave the route uncovered).
 Choose the first size with ≤ 250 cells. Output sorted by `(lat, lng)`.
 
 ---
@@ -1177,7 +1179,8 @@ tests assert **invariants** over fixtures, not specific weather values.
 - `test_long_route_grows_cells_until_within_limit`: 2,000-mi line → ≤ 250 cells, and the next
   smaller size gives > 250 (via `cells_for_size`, exposed for this purpose and used by
   `build_corridor_grid`)
-- `test_every_cell_center_within_corridor_radius` (≤ 30 mi from the nearest 5-mi sample)
+- `test_every_cell_center_within_corridor_radius` (≤ 30 mi from the nearest 5-mi sample; 0.1° grid)
+- `test_every_sample_lies_inside_a_selected_cell` (parametrised over every size; 2,000-mi route)
 - `test_cell_centers_are_grid_aligned`: `(coord − size/2) / size` is an integer (± 1e-9)
 - `test_cell_centers_sorted_and_unique`
 
