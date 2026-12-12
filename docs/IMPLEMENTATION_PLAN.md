@@ -893,9 +893,13 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
 - `LocationInput`: combobox ARIA pattern (`role="combobox"`, `aria-expanded`,
   `aria-activedescendant`, listbox options), ↑/↓/Enter/Escape. Typing after a selection clears it.
 - `IntervalPicker`: segmented radio group 10 / 25 / 50, default 25.
-- `TripForm`: origin, destination, `datetime-local` (default = next full local hour), load
-  (number, step 1000, 0–80,000), interval; inline validation mirroring backend; submit disabled
-  while pending (button text `"Planning…"`). Submits via `usePlanTrip` (react-query mutation).
+- `TripForm` (D-35 Google Directions style): origin, destination, `datetime-local` (default = next
+  full local hour), load (number, step 1000, 0–80,000, starts empty), interval; inline
+  validation mirroring backend; submit disabled while pending (button text `"Planning…"`). The
+  form is presentational (`pending`, `onSubmit(request)` props); `App` wires it to `usePlanTrip`
+  (react-query mutation). Validation and request building live in `domain/tripValidation.ts`
+  (distance check via `domain/geo.ts`). Empty/invalid departure ⇒
+  `"Enter a departure date and time"`. Inline SVG icons live in `components/icons/Icons.tsx`.
   Exact validation messages: `"Pick a suggestion from the list"`,
   `"Load must be between 0 and 80,000 lb"`,
   `"Departure can't be more than 15 minutes in the past"`,
