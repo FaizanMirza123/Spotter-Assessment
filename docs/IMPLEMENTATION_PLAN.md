@@ -363,6 +363,7 @@ Choose the first size with ≤ 250 cells. Output sorted by `(lat, lng)`.
 │  │     └─ weather.py
 │  ├─ scripts/
 │  │  ├─ __init__.py
+│  │  ├─ fixture_recorder.py    # captures httpx exchanges, writes fixtures, secret check
 │  │  └─ record_fixtures.py     # one-off real API recorder for test fixtures (§10.2.3)
 │  └─ tests/
 │     ├─ settings.py            # test settings: env defaults, then config.settings (§10.2.1)
@@ -566,7 +567,8 @@ fixture), build the query string manually with those characters unescaped.
 `q`, `at=39.8283,-98.5795` (one of `at`/`in=circle`/`in=bbox` is required),
 `in=countryCode:USA,CAN`, `limit=6`, `lang=en-US`, `apiKey`.
 Keep items that have `position`; map `id`, `address.label` (fallback `title`), `position.lat/lng`.
-If HERE rejects `at` combined with `in=countryCode` (verify while recording), drop `in` and
+If HERE rejects `at` combined with `in=countryCode` (verified while recording in C13: it is
+accepted, HTTP 200), drop `in` and
 filter results by `address.countryCode ∈ {"USA", "CAN"}`.
 
 ### 8.3 Open-Meteo
@@ -1010,8 +1012,8 @@ This is the **only** permitted `noqa` in the codebase.
 | `recorded_departure_utc` | session (added in C14) | `recording["departure_utc"]` as aware datetime |
 
 `tests/fixture_files.py` (added in C13): `load_fixture(relative_path: str) -> Any` (reads
-`tests/fixtures/<relative_path>` as JSON), `here_response(record) -> httpx.Response` (builds a
-response from a recorded `{status_code, body}`).
+`tests/fixtures/<relative_path>` as JSON), `recorded_response(record) -> httpx.Response` (builds a
+response from a recorded `{status_code, body}`; used for HERE and Open-Meteo records).
 
 `tests/recorded.py` (grows with the commits that need it):
 - C14: `parsed_recorded_routes() -> list[ParsedRoute]`, `parsed_recorded_detours() ->
@@ -1032,6 +1034,8 @@ average=0.0, duration_s=0, here_order=0)`.
 
 #### 10.2.3 Fixture recorder (`backend/scripts/record_fixtures.py`)
 Run from `backend/` with a real key in `.env`: `python -m scripts.record_fixtures <subcommand>`.
+Capture and writing live in `scripts/fixture_recorder.py` (`ExchangeRecorder`, `FixtureWriter`);
+`scripts/record_fixtures.py` holds only the subcommands.
 It uses the **production integration code** (httpx `event_hooks` capture every request and
 response), writes pretty-printed JSON (2-space indent, sorted keys), removes `apiKey` from stored
 request params, and finally **asserts the key string does not appear in any written file**.
