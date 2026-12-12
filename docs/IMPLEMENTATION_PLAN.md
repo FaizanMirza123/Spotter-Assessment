@@ -631,16 +631,19 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
 - `config/settings.py` via `environ.Env`: `DJANGO_SECRET_KEY` (required), `DJANGO_DEBUG`
   (default False), `DJANGO_ALLOWED_HOSTS` (list), `CORS_ALLOWED_ORIGINS` (list),
   `HERE_API_KEY` (required). `INSTALLED_APPS = ["corsheaders", "rest_framework", "api"]`.
-  `MIDDLEWARE = [GZipMiddleware, CorsMiddleware, CommonMiddleware, SecurityMiddleware]`.
+  `MIDDLEWARE = [SecurityMiddleware, CorsMiddleware, GZipMiddleware, CommonMiddleware]`
+  (Django keeps SecurityMiddleware first; django-cors-headers wants CorsMiddleware before any
+  middleware that can generate responses).
   `DATABASES = {}`. Cache: `LocMemCache`. DRF: JSON renderer only, empty auth classes,
   `AllowAny`, `UNAUTHENTICATED_USER = None`, `EXCEPTION_HANDLER = "api.exceptions.handle_exception"`
   (create a minimal handler now, completed in C19), throttle rates per D-28.
   `LOGGING`: console handler, `INFO`.
 - `config/urls.py` → `path("api/", include("api.urls"))`. `api/views/health.py` + route.
 - `.env.example` with all variable names, empty values.
-- `tests/settings.py`, `tests/conftest.py`, `tests/fixture_files.py` per §10.2.1–10.2.2.
-  `tests/test_architecture.py` per §10.2.4. (`tests/builders.py` is created in C04 and
-  `tests/recorded.py` in C14, each together with its first use.)
+- `tests/settings.py`, `tests/conftest.py` (`http_mock`, `clear_cache`, `api_client`) per
+  §10.2.1–10.2.2. `tests/test_architecture.py` per §10.2.4. Helpers are created with their first
+  use: `tests/fixture_files.py` in C13, the `recording*` conftest fixtures and
+  `tests/recorded.py` in C14, `tests/builders.py` in C04.
 - Test: `GET /api/health` → 200 `{"status":"ok"}`; CORS cases in §10.2.4 `test_health.py`.
 - Ref: https://django-environ.readthedocs.io/en/latest/ ·
   https://github.com/adamchainz/django-cors-headers ·
@@ -993,11 +996,11 @@ This is the **only** permitted `noqa` in the codebase.
 | `http_mock` | function, **autouse** | `with respx.mock(assert_all_mocked=True, assert_all_called=False) as router: yield router`. Any unmocked httpx request fails the test. |
 | `clear_cache` | function, **autouse** | `django.core.cache.cache.clear()` before each test (also resets DRF throttle counters). |
 | `api_client` | function | `rest_framework.test.APIClient()` |
-| `recording` | session | parsed `tests/fixtures/recording.json` |
-| `recorded_now_utc` | session | `recording["weather_recorded_at_utc"]` as aware datetime |
-| `recorded_departure_utc` | session | `recording["departure_utc"]` as aware datetime |
+| `recording` | session (added in C14) | parsed `tests/fixtures/recording.json` |
+| `recorded_now_utc` | session (added in C14) | `recording["weather_recorded_at_utc"]` as aware datetime |
+| `recorded_departure_utc` | session (added in C14) | `recording["departure_utc"]` as aware datetime |
 
-`tests/fixture_files.py`: `load_fixture(relative_path: str) -> Any` (reads
+`tests/fixture_files.py` (added in C13): `load_fixture(relative_path: str) -> Any` (reads
 `tests/fixtures/<relative_path>` as JSON), `here_response(record) -> httpx.Response` (builds a
 response from a recorded `{status_code, body}`).
 
