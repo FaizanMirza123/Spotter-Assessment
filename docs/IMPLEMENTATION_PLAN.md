@@ -585,7 +585,8 @@ https://api.open-meteo.com/v1/forecast?latitude=39.74,41.88&longitude=-104.99,-8
 - Retry once after 0.5 s on timeout / connect error / 5xx. No retry on 4xx.
 - 429 ⇒ `UpstreamRateLimited(provider)`. 401/403/5xx/timeouts ⇒ `UpstreamError(provider)`.
   Non-JSON or schema mismatch ⇒ `UpstreamBadResponse(provider)`.
-- Every exception message passes through `redact(url_or_text)` which replaces
+- Every exception message passes through `redact(url_or_text)` (in `integrations/errors.py`, so
+  the error types can apply it themselves) which replaces
   `apiKey=[^&\s]+` with `apiKey=***`.
 
 ---
