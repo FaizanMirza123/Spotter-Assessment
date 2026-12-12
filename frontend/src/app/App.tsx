@@ -1,16 +1,19 @@
 import { useCallback, useMemo, useState } from 'react'
-import type { PlanResponse } from '../api/types.ts'
+import type { PlanRequest, PlanResponse } from '../api/types.ts'
 import { MapStatus } from '../components/feedback/MapStatus.tsx'
 import { MapLegend } from '../components/map/MapLegend.tsx'
 import { TripMap } from '../components/map/TripMap.tsx'
 import { RecommendationBanner } from '../components/routes/RecommendationBanner.tsx'
 import { RouteList } from '../components/routes/RouteList.tsx'
 import { HeatmapVariablePicker } from '../components/timeline/HeatmapVariablePicker.tsx'
+import { TimeSlider } from '../components/timeline/TimeSlider.tsx'
 import { TripForm } from '../components/trip-form/TripForm.tsx'
 import type { HeatmapVariable } from '../domain/heatmap.ts'
 import { routeBounds } from '../domain/routeGeojson.ts'
+import { HOUR_MS, MAX_OFFSET_HOURS, frameIndexAt } from '../domain/timeline.ts'
 import { useCorridorWeather } from '../hooks/useCorridorWeather.ts'
 import { usePlanTrip } from '../hooks/usePlanTrip.ts'
+import { usePlayback } from '../hooks/usePlayback.ts'
 import styles from './App.module.css'
 
 interface RouteSelection {
@@ -22,17 +25,34 @@ export function App() {
   const planMutation = usePlanTrip()
   const plan = planMutation.data ?? null
   const corridorQuery = useCorridorWeather(plan)
+  const playback = usePlayback()
   const [selection, setSelection] = useState<RouteSelection>({ plan: null, routeId: null })
   const [heatmapVariable, setHeatmapVariable] = useState<HeatmapVariable>('risk')
   const selectedRouteId =
     selection.plan === plan ? selection.routeId : (plan?.recommended_route_id ?? null)
   const bounds = useMemo(() => (plan ? routeBounds(plan.routes) : null), [plan])
   const recommended = plan?.routes.find((route) => route.id === plan.recommended_route_id)
-  const frame = 0
+  const departureMs = plan ? Date.parse(plan.departure_time) : 0
+  const frameTimesMs = useMemo(
+    () => corridorQuery.data?.frame_times.map((time) => Date.parse(time)) ?? [],
+    [corridorQuery.data],
+  )
+  const frame = frameIndexAt(frameTimesMs, departureMs + playback.offsetHours * HOUR_MS)
+  const forecastTimeMs = frameTimesMs.length > 0 ? frameTimesMs[frame] : null
 
   const selectRoute = useCallback(
     (routeId: string) => setSelection({ plan, routeId }),
     [plan],
+  )
+
+  const { mutate } = planMutation
+  const { reset: resetPlayback } = playback
+  const submitPlan = useCallback(
+    (request: PlanRequest) => {
+      resetPlayback()
+      mutate(request)
+    },
+    [mutate, resetPlayback],
   )
 
   return (
@@ -41,7 +61,7 @@ export function App() {
         <header className={styles.header}>
           <h1 className={styles.title}>Truck Route Safety Planner</h1>
         </header>
-        <TripForm pending={planMutation.isPending} onSubmit={planMutation.mutate} />
+        <TripForm pending={planMutation.isPending} onSubmit={submitPlan} />
         {plan && recommended && (
           <>
             <RecommendationBanner
@@ -58,7 +78,7 @@ export function App() {
           </>
         )}
       </aside>
-      <main className={styles.mapArea} aria-label="Map">
+      <main className={styles.mapArea} aria-label="Map" data-has-timeline={plan !== null}>
         <TripMap
           plan={plan}
           bounds={bounds}
@@ -67,6 +87,7 @@ export function App() {
           corridor={corridorQuery.data}
           heatmapVariable={heatmapVariable}
           frame={frame}
+          offsetHours={playback.offsetHours}
         />
         {plan && (
           <>
@@ -79,8 +100,19 @@ export function App() {
             <div className={styles.topRight}>
               <HeatmapVariablePicker value={heatmapVariable} onChange={setHeatmapVariable} />
             </div>
-            <div className={styles.bottomLeft}>
+            <div className={styles.legend}>
               <MapLegend variable={heatmapVariable} loadWeightLb={plan.load_weight_lb} />
+            </div>
+            <div className={styles.timeline}>
+              <TimeSlider
+                offsetHours={playback.offsetHours}
+                maxHours={MAX_OFFSET_HOURS}
+                departureMs={departureMs}
+                forecastTimeMs={forecastTimeMs}
+                playing={playback.playing}
+                onChange={playback.seek}
+                onTogglePlay={playback.togglePlaying}
+              />
             </div>
           </>
         )}

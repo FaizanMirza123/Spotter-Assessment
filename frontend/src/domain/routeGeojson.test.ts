@@ -5,6 +5,7 @@ import {
   riskSegmentsGeoJson,
   routeBounds,
   routeLinesGeoJson,
+  trucksGeoJson,
 } from './routeGeojson.ts'
 
 const routes = planFixture.routes
@@ -51,3 +52,21 @@ describe('route GeoJSON', () => {
     }
   })
 })
+
+describe('trucksGeoJson', () => {
+  it('places one truck per route and flags selection and arrival', () => {
+    const arrivalSeconds = Math.max(...routes.map((route) => route.duration_s))
+    const startFeatures = trucksGeoJson(routes, selected.id, 0).features
+    const endFeatures = trucksGeoJson(routes, selected.id, arrivalSeconds + 60).features
+
+    expect(startFeatures.map((feature) => feature.geometry.coordinates)).toEqual(
+      routes.map((route) => [route.position_samples[0][1], route.position_samples[0][2]]),
+    )
+    expect(startFeatures.map((feature) => feature.properties.selected)).toEqual(
+      routes.map((route) => route.id === selected.id),
+    )
+    expect(startFeatures.every((feature) => !feature.properties.arrived)).toBe(true)
+    expect(endFeatures.every((feature) => feature.properties.arrived)).toBe(true)
+  })
+})
+

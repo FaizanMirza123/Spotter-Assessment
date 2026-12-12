@@ -36,7 +36,8 @@
 
 .topCenter,
 .topRight,
-.bottomLeft {
+.legend,
+.timeline {
   position: absolute;
   z-index: 1;
   pointer-events: none;
@@ -44,7 +45,8 @@
 
 .topCenter > *,
 .topRight > *,
-.bottomLeft > * {
+.legend > *,
+.timeline > * {
   pointer-events: auto;
 }
 
@@ -59,9 +61,19 @@
   right: var(--space-4);
 }
 
-.bottomLeft {
-  bottom: var(--space-4);
+.timeline {
   left: var(--space-4);
+  right: var(--space-4);
+  bottom: var(--space-4);
+}
+
+.legend {
+  left: var(--space-4);
+  bottom: calc(var(--timeline-height) + 2 * var(--space-4));
+}
+
+.mapArea[data-has-timeline='true'] :global(.maplibregl-ctrl-bottom-right) {
+  bottom: calc(var(--timeline-height) + var(--space-4));
 }
 
 @media (max-width: 900px) {
@@ -76,5 +88,9 @@
 
   .mapArea {
     min-height: 45vh;
+  }
+
+  .legend {
+    display: none;
   }
 }

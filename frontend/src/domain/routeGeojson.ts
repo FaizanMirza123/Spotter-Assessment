@@ -1,9 +1,16 @@
 import type { FeatureCollection, LineString, Point } from 'geojson'
 import type { LngLat, RiskLevelName, RouteDto } from '../api/types.ts'
+import { truckPositionAt } from './timeline.ts'
 
 export interface RouteLineProperties {
   route_id: string
   selected: boolean
+}
+
+export interface TruckProperties {
+  route_id: string
+  selected: boolean
+  arrived: boolean
 }
 
 export interface RiskSegmentProperties {
@@ -54,6 +61,28 @@ export function checkpointsGeoJson(
       geometry: { type: 'Point', coordinates: [checkpoint.lng, checkpoint.lat] },
       properties: { index: checkpoint.index, risk_level: checkpoint.risk_level },
     })),
+  }
+}
+
+export function trucksGeoJson(
+  routes: readonly RouteDto[],
+  selectedId: string | null,
+  secondsSinceDeparture: number,
+): FeatureCollection<Point, TruckProperties> {
+  return {
+    type: 'FeatureCollection',
+    features: routes.map((route) => {
+      const position = truckPositionAt(route.position_samples, secondsSinceDeparture)
+      return {
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [position.lng, position.lat] },
+        properties: {
+          route_id: route.id,
+          selected: route.id === selectedId,
+          arrived: position.arrived,
+        },
+      }
+    }),
   }
 }
 
