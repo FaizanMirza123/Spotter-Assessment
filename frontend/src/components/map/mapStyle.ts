@@ -8,6 +8,22 @@ export const ATTRIBUTION = 'Weather data by Open-Meteo.com (CC BY 4.0) · Routin
 
 export const FIT_PADDING = { top: 60, right: 72, bottom: 140, left: 60 }
 
+export const SOURCE_IDS = {
+  routes: 'routes',
+  riskSegments: 'risk-segments',
+} as const
+
+export const LAYER_IDS = {
+  alternatesCasing: 'route-alternates-casing',
+  alternates: 'route-alternates',
+  selectedCasing: 'route-selected-casing',
+  riskSegments: 'route-risk-segments',
+} as const
+
+export const ROUTE_CLICK_LAYERS = [LAYER_IDS.alternatesCasing, LAYER_IDS.alternates]
+
+export const ALTERNATE_ROUTE_COLOR = '#9aa0a6'
+
 export function firstSymbolLayerId(map: MapLibreMap): string | undefined {
   return map.getStyle().layers.find((layer) => layer.type === 'symbol')?.id
 }

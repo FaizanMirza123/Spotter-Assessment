@@ -929,7 +929,10 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
   `RiskBar` (stacked bar of miles per level, widths ∝ miles, accessible text alternative),
   average risk; selected card highlighted; clicking selects route.
 - `RecommendationBanner`: recommended label + `recommendation_reason` + `notices`.
-- Default selection = `recommended_route_id`.
+- `EndpointMarkers` (D-35): Google-style origin ring and red destination pin (`<Marker>`, two DOM
+  nodes only).
+- Default selection = `recommended_route_id`. The selection is stored together with the plan
+  object it belongs to, so a new plan falls back to its recommendation without an effect.
 
 **C27 `feat(frontend): show checkpoints with weather popups`**
 - `CheckpointLayer`: GeoJSON `circle` layer (not DOM markers), radius 5 (7 on hover via
