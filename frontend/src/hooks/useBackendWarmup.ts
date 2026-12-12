@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { fetchHealth } from '../api/health.ts'
 
-// The free hosting tier sleeps when idle; pinging on load wakes it while the user fills the form.
+// The serverless backend starts cold after idle time; pinging on load warms it while the user fills the form.
 export function useBackendWarmup(): void {
   useQuery({
     queryKey: ['backend-health'],
