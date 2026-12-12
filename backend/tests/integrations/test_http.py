@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from collections.abc import Iterator
 
 import httpx
@@ -94,3 +95,14 @@ def test_error_message_redacts_api_key(http_mock: respx.MockRouter, client: http
 
 def test_redact_keeps_other_params() -> None:
     assert redact("a=1&apiKey=x&b=2") == "a=1&apiKey=***&b=2"
+
+
+def test_request_logs_never_contain_api_key(
+    http_mock: respx.MockRouter, client: httpx.Client, caplog: pytest.LogCaptureFixture
+) -> None:
+    http_mock.get(URL).mock(return_value=httpx.Response(200, json={"ok": True}))
+    caplog.set_level(logging.INFO)
+
+    _get(client)
+
+    assert "secret123" not in caplog.text
