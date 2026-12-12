@@ -14,17 +14,14 @@ environ.Env.read_env(BASE_DIR / ".env")
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 DEBUG = env("DJANGO_DEBUG")
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
-RENDER_EXTERNAL_HOSTNAME = env("RENDER_EXTERNAL_HOSTNAME", default="")
-if RENDER_EXTERNAL_HOSTNAME:
-    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 CORS_ALLOWED_ORIGINS = env("CORS_ALLOWED_ORIGINS")
 HERE_API_KEY = env("HERE_API_KEY")
 
-# Render terminates TLS at its proxy and forwards the original scheme in this header.
+# The hosting proxy terminates TLS and forwards the original scheme in this header.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_HSTS_SECONDS = env.int("DJANGO_SECURE_HSTS_SECONDS", default=0)
 # W003: stateless JSON API without cookies or sessions, so CSRF cannot apply.
-# W008: Render redirects HTTP to HTTPS at its edge; an app redirect would also hit its health probe.
+# W008: the hosting edge already redirects HTTP to HTTPS before requests reach Django.
 SILENCED_SYSTEM_CHECKS = ["security.W003", "security.W008"]
 
 INSTALLED_APPS = [
