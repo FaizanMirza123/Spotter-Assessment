@@ -175,6 +175,7 @@ variables and ≤ 2 weeks each).
 | D-32 | Repo layout | Rename `Spotter-Assessment/` → `frontend/`, `Spotter-Backend/` → `backend/`, `Prompt` → `docs/assignment.md`. |
 | D-33 | API field casing | `snake_case` everywhere, including TS DTO types (no mapping layer). |
 | D-34 | Hosting | **Pending user decision.** C32 is blocked until then. |
+| D-35 | Visual design | Follow the two most popular references for this niche (layout and interaction patterns only, no logos/branding): **Google Maps Directions** for the trip panel (408 px white left panel with shadow; origin hollow-circle / destination red-pin inputs joined by a dotted line; outlined fields; pill option chips; blue pill primary button; route cards with bold duration, grey distance, "via …" label, green "Recommended", blue left bar on the selected card; alternates drawn grey and clickable) and **Windy.com** for the weather map (bottom timeline bar with round play button, hour track with day labels and a time bubble above the thumb; layer picker on the right; colour-scale legend bottom-right). Light theme, Google palette (`#1a73e8` accent, `#202124` text, `#5f6368` secondary, `#dadce0` borders), system font stack starting with Roboto (no web-font download). Risk colours stay as §5.1. |
 
 ---
 
@@ -857,8 +858,9 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
   `ApiError('unexpected_response', …, status)`; an `AbortError` is re-thrown unchanged.
 - `api/types.ts`: DTOs exactly mirroring §7. `api/geocoding.ts`, `api/trips.ts`, `api/weather.ts`.
 - `app/QueryProvider.tsx` (`retry: false` for mutations, `staleTime: 5 min` for suggestions).
-- `app/App.tsx` layout: left sidebar 380 px (form + results), right map area; below 900 px
-  stack vertically. Placeholder-free: empty sidebar sections render nothing until data exists.
+- `app/App.tsx` layout per D-35: map fills the viewport; 408 px left panel; below 900 px the
+  panel stacks above the map (max 55 vh). Placeholder-free: empty sections render nothing until
+  data exists. `src/vite-env.d.ts` types `VITE_API_BASE_URL`.
 - `.env.example`: `VITE_API_BASE_URL=`.
 - `eslint.config.js`: `no-restricted-globals` for `fetch` in `src/components/**` and `src/hooks/**`.
 - Record frontend fixtures from the local backend (§10.3.3).
