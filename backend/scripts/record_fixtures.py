@@ -26,6 +26,7 @@ from scripts.fixture_recorder import (
     open_meteo_map,
     recording_client,
 )
+from services.corridor_weather import CorridorRequest, corridor_weather
 from services.trip_planner import TripRequest, plan_trip
 from tests.recorded import FakeRouting, parsed_recorded_detours, parsed_recorded_routes
 
@@ -37,6 +38,7 @@ DESTINATION = Coordinate(lat=41.8781, lng=-87.6298)
 NO_MATCH_ORIGIN = Coordinate(lat=30.0, lng=-140.0)
 LOAD_WEIGHT_LB = 42_000
 TRIP_INTERVAL_MI = 25
+CORRIDOR_FIXTURE_CELLS = 50
 FORECAST_FIXTURES = {
     "forecast_two_locations": (Coordinate(39.7, -105.0), Coordinate(41.9, -87.6)),
     "forecast_single_location": (Coordinate(39.7, -105.0),),
@@ -127,7 +129,8 @@ def record_forecast(session: Session) -> None:
     for name, coordinates in FORECAST_FIXTURES.items():
         cache.clear()
         fetch_series(coordinates, now, session.client, cache)
-        session.writer.write(f"open_meteo/{name}.json", open_meteo_map(session.recorder.take()))
+        forecast_map = open_meteo_map(session.recorder.take())
+        session.writer.write(f"open_meteo/{name}.json", forecast_map, compact=True)
 
 
 def _recorded_trip_request() -> TripRequest:
@@ -143,13 +146,31 @@ def _recorded_trip_request() -> TripRequest:
 
 def record_trip(session: Session) -> None:
     now = datetime.now(UTC)
+    request = _recorded_trip_request()
     routing = FakeRouting(main=parsed_recorded_routes(), detours=parsed_recorded_detours())
     weather = OpenMeteoWeather(client=session.client, cache=cache)
     cache.clear()
-    plan_trip(_recorded_trip_request(), now, routing, weather)
+    plan = plan_trip(request, now, routing, weather)
     trip_map = open_meteo_map(session.recorder.take())
-    session.writer.write("open_meteo/trip_denver_chicago.json", trip_map)
-    _update_recording(session, weather_recorded_at_utc=_timestamp(now))
+    session.writer.write("open_meteo/trip_denver_chicago.json", trip_map, compact=True)
+
+    cache.clear()
+    corridor_cells = plan.corridor.centers[:CORRIDOR_FIXTURE_CELLS]
+    corridor_request = CorridorRequest(
+        departure_utc=request.departure_utc,
+        load_weight_lb=request.load_weight_lb,
+        cells=corridor_cells,
+    )
+    corridor_weather(corridor_request, now, weather)
+    corridor_map = open_meteo_map(session.recorder.take())
+    session.writer.write("open_meteo/corridor_denver_chicago.json", corridor_map, compact=True)
+
+    _update_recording(
+        session,
+        weather_recorded_at_utc=_timestamp(now),
+        corridor_cell_size_deg=plan.corridor.cell_size_deg,
+        corridor_cells=[[cell.lng, cell.lat] for cell in corridor_cells],
+    )
 
 
 SUBCOMMANDS: dict[str, Callable[[Session], None]] = {
