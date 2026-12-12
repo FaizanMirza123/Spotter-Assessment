@@ -802,7 +802,9 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
   weather fetched with deduplicated snapped coordinates in a single `fetch_series` call.
 
 **C18 `feat(services): compute corridor weather frames`**
-- `corridor_weather.py`: `CorridorRequest`, `CorridorWeather(frame_times, cells)`,
+- `corridor_weather.py`: `CorridorRequest(departure_utc, load_weight_lb, cells)` (the cell size
+  is validated by the API and not needed here), `CorridorCell`, `CorridorWeather(frame_times,
+  cells)`, `frame_times(departure_utc)`,
   `corridor_weather(request, now_utc, weather)`: 49 frame times (D-24), per cell per frame:
   reading → combined level (load rules) + raw values.
 - Extend the recorder's `trip` subcommand to also record the corridor map (§10.2.3) and re-run
@@ -1049,8 +1051,10 @@ Run from `backend/` with a real key in `.env`: `python -m scripts.record_fixture
 Capture and writing live in `scripts/fixture_recorder.py` (`ExchangeRecorder`, `FixtureWriter`);
 `scripts/record_fixtures.py` holds only the subcommands.
 It uses the **production integration code** (httpx `event_hooks` capture every request and
-response), writes pretty-printed JSON (2-space indent, sorted keys), removes `apiKey` from stored
-request params, and finally **asserts the key string does not appear in any written file**.
+response), writes HERE fixtures pretty-printed (2-space indent, sorted keys) and Open-Meteo maps
+compact (single line, sorted keys; they are bulk numbers and ~3× smaller), removes `apiKey`
+from stored request params, and finally **asserts the key string does not appear in any written
+file**.
 
 Recorded HERE file shape: `{"request": {"path": str, "params": {...}}, "status_code": int, "body": {...}}`.
 Recorded Open-Meteo map shape: `{"<latitude>|<longitude>": {"status_code": int, "body": ...}}`.
@@ -1060,7 +1064,7 @@ Recorded Open-Meteo map shape: `{"<latitude>|<longitude>": {"status_code": int, 
 | `autosuggest` (C13) | `here/autosuggest_denver.json` (`q=Denver`, §8.2) |
 | `routes` (C14) | `recording.json` (`routes_recorded_at_utc`, `departure_utc` = tomorrow 15:00:00Z, origin Denver `39.7392,-104.9903`, destination Chicago `41.8781,-87.6298`, `load_weight_lb` 42000); `here/routes_denver_chicago.json` (§8.1 main call); `here/detours_denver_chicago.json` = list of `{fraction, side, via, record}` for **all 4** `detour_points(primary)` candidates; `here/routes_no_match.json` (origin `30.0,-140.0`, Pacific Ocean, destination Chicago). If HERE answers the no-match call with an HTTP error instead of an empty `routes` list, stop and report. |
 | `forecast` (C15) | `open_meteo/forecast_two_locations.json` (`39.7,-105.0` and `41.9,-87.6`, `forecast_hours=240`); `open_meteo/forecast_single_location.json` (`39.7,-105.0`) |
-| `trip` (C17, extended in C18) | Runs `plan_trip` (interval 25 mi) with `FakeRouting` over the recorded HERE data and the **real** Open-Meteo client → `open_meteo/trip_denver_chicago.json`. C18: then clears the cache, runs `corridor_weather` for the plan's corridor → `open_meteo/corridor_denver_chicago.json`. Updates `recording.json` `weather_recorded_at_utc`. |
+| `trip` (C17, extended in C18) | Runs `plan_trip` (interval 25 mi) with `FakeRouting` over the recorded HERE data and the **real** Open-Meteo client → `open_meteo/trip_denver_chicago.json`. C18: then clears the cache, runs `corridor_weather` for the **first 50** corridor cells (one batch; keeps the fixture ~400 KB) → `open_meteo/corridor_denver_chicago.json`. Updates `recording.json` with `weather_recorded_at_utc`, `corridor_cell_size_deg` and those `corridor_cells` (`[lng, lat]`). |
 | `all` | runs every subcommand in order |
 
 README "Testing" documents how to re-record and that re-recording changes expected data, so

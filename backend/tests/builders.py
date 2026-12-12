@@ -10,7 +10,7 @@ from domain.risk import RiskAssessment, RiskLevel
 from domain.summary import AssessedCheckpoint, RouteSummary
 from domain.timeline import RouteTimeline, SectionInput, SpanInput, build_timeline
 from domain.units import miles_to_meters
-from domain.weather import WeatherReading
+from domain.weather import WeatherReading, WeatherSeries
 
 DEPARTURE_UTC = datetime(2026, 12, 13, 15, 0, tzinfo=UTC)
 
@@ -57,6 +57,24 @@ def reading(
 ) -> WeatherReading:
     return WeatherReading(
         time_utc=at, wind_mph=wind, gust_mph=gust, rain_in_hr=rain, snow_in_hr=snow
+    )
+
+
+def hourly_series(
+    start: datetime,
+    hours: int,
+    gust: float | None = None,
+    wind: float | None = None,
+    rain: float | None = None,
+    snow: float | None = None,
+) -> WeatherSeries:
+    first_unix = int(start.timestamp())
+    return WeatherSeries(
+        times_unix=tuple(first_unix + hour * 3600 for hour in range(hours)),
+        wind_mph=(wind,) * hours,
+        gust_mph=(gust,) * hours,
+        rain_in_hr=(rain,) * hours,
+        snow_in_hr=(snow,) * hours,
     )
 
 

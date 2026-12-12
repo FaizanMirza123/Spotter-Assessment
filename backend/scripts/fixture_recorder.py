@@ -43,10 +43,14 @@ class FixtureWriter:
     secret: str
     written: list[Path] = field(default_factory=list)
 
-    def write(self, relative_path: str, data: Any) -> None:
+    def write(self, relative_path: str, data: Any, compact: bool = False) -> None:
         path = FIXTURES_DIR / relative_path
         path.parent.mkdir(parents=True, exist_ok=True)
-        text = json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+        if compact:
+            text = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        else:
+            text = json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False)
+        text += "\n"
         path.write_text(text, encoding="utf-8", newline="\n")
         self.written.append(path)
         logger.info("wrote %s (%d KB)", path.relative_to(FIXTURES_DIR), len(text) // 1024)
