@@ -49,3 +49,11 @@ export function formatClock(isoOrMs: string | number): string {
 export function formatDay(isoOrMs: string | number): string {
   return dayFormat.format(new Date(isoOrMs))
 }
+
+export function formatMph(value: number | null): string {
+  return value === null ? '—' : `${value.toFixed(1)} mph`
+}
+
+export function formatInchesPerHour(value: number | null): string {
+  return value === null ? '—' : `${value.toFixed(2)} in/hr`
+}
