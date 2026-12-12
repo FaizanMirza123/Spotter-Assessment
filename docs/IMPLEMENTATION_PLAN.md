@@ -643,7 +643,7 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
 - `tests/settings.py`, `tests/conftest.py` (`http_mock`, `clear_cache`, `api_client`) per
   §10.2.1–10.2.2. `tests/test_architecture.py` per §10.2.4. Helpers are created with their first
   use: `tests/fixture_files.py` in C13, the `recording*` conftest fixtures and
-  `tests/recorded.py` in C14, `tests/builders.py` in C04.
+  `tests/recorded.py` in C14, `tests/builders.py` in C05.
 - Test: `GET /api/health` → 200 `{"status":"ok"}`; CORS cases in §10.2.4 `test_health.py`.
 - Ref: https://django-environ.readthedocs.io/en/latest/ ·
   https://github.com/adamchainz/django-cors-headers ·
@@ -670,7 +670,8 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
 **C05 `feat(domain): classify weather risk with load rules`**
 - `risk.py`: `RiskLevel(IntEnum)` LOW..NO_TRAVEL; `api_value` property per §5.1;
   `classify_wind`, `classify_rain`, `classify_snow` (return `RiskLevel | None`);
-  `apply_load_rules(gust_mph, base_level, load_weight_lb) -> tuple[RiskLevel, str | None]`;
+  `apply_load_rules(wind_level, load_weight_lb) -> tuple[RiskLevel, str | None]` (takes the
+  classified wind level: the 35–44 / 45–54 mph bands are exactly the High / Severe levels);
   `RiskAssessment` (`level`, `wind_level`, `rain_level`, `snow_level`, `wind_metric`,
   `load_rule_applied`, `drivers`); `assess_reading(reading, load_weight_lb) -> RiskAssessment`
   (needs `WeatherReading` → implement `weather.py` dataclasses in this commit too, without
@@ -1086,7 +1087,8 @@ tests assert **invariants** over fixtures, not specific weather values.
 - `test_classify_wind_boundaries`, `test_classify_rain_boundaries`,
   `test_classify_snow_boundaries`: parametrised with every row from §5.2's required list.
 - `test_classify_missing_value_returns_none` (parametrised over the three classifiers)
-- `test_apply_load_rules` parametrised: `(50, 30_000) → SEVERE, None`;
+- `test_apply_load_rules` parametrised over `(gust, load)` (the gust is classified first):
+  `(50, 30_000) → SEVERE, None`;
   `(50, 30_001) → NO_TRAVEL, "wind_45_54_over_30000_lb"`; `(40, 40_000) → HIGH, None`;
   `(40, 40_001) → SEVERE, "wind_35_44_over_40000_lb"`; `(30, 80_000) → MODERATE, None`;
   `(60, 0) → NO_TRAVEL, None`.
