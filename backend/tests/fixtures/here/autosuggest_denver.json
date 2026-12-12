@@ -1,0 +1,266 @@
+{
+  "body": {
+    "items": [
+      {
+        "address": {
+          "label": "Denver, CO, United States"
+        },
+        "distance": 547914,
+        "highlights": {
+          "address": {
+            "label": [
+              {
+                "end": 6,
+                "start": 0
+              }
+            ]
+          },
+          "title": [
+            {
+              "end": 6,
+              "start": 0
+            }
+          ]
+        },
+        "id": "here:cm:namedplace:21017178",
+        "localityType": "city",
+        "mapView": {
+          "east": -104.59975,
+          "north": 39.97997,
+          "south": 39.61437,
+          "west": -105.18897
+        },
+        "position": {
+          "lat": 39.74001,
+          "lng": -104.99202
+        },
+        "resultType": "locality",
+        "title": "Denver, CO, United States"
+      },
+      {
+        "access": [
+          {
+            "lat": 39.8495,
+            "lng": -104.67491
+          }
+        ],
+        "address": {
+          "label": "Denver Int'l Airport, 8500 Pena Blvd, Denver, CO 80249-6205, United States"
+        },
+        "categories": [
+          {
+            "id": "400-4000-4581",
+            "name": "Airport",
+            "primary": true
+          }
+        ],
+        "distance": 520226,
+        "highlights": {
+          "address": {
+            "label": [
+              {
+                "end": 6,
+                "start": 0
+              }
+            ]
+          },
+          "title": [
+            {
+              "end": 6,
+              "start": 0
+            }
+          ]
+        },
+        "id": "here:pds:place:840jx7ps-aaaec61cc30607e14e1663c05aa480b0",
+        "position": {
+          "lat": 39.85352,
+          "lng": -104.67377
+        },
+        "references": [
+          {
+            "id": "17174084",
+            "supplier": {
+              "id": "core"
+            }
+          }
+        ],
+        "resultType": "place",
+        "title": "Denver Int'l Airport"
+      },
+      {
+        "access": [
+          {
+            "lat": 39.73287,
+            "lng": -104.96049
+          }
+        ],
+        "address": {
+          "label": "Denver Botanic Gardens, 1005 York St, Denver, CO 80206-3014, United States"
+        },
+        "categories": [
+          {
+            "id": "550-5510-0204",
+            "name": "Garden",
+            "primary": true
+          },
+          {
+            "id": "300-3000-0023",
+            "name": "Tourist Attraction"
+          },
+          {
+            "id": "550-5510-0202",
+            "name": "Park-Recreation Area"
+          }
+        ],
+        "distance": 545265,
+        "highlights": {
+          "address": {
+            "label": [
+              {
+                "end": 6,
+                "start": 0
+              }
+            ]
+          },
+          "title": [
+            {
+              "end": 6,
+              "start": 0
+            }
+          ]
+        },
+        "id": "here:pds:place:8409xj65-c4b4f61148e44fa3981e3e87a9c4629b",
+        "position": {
+          "lat": 39.73257,
+          "lng": -104.96046
+        },
+        "references": [
+          {
+            "id": "17180353",
+            "supplier": {
+              "id": "core"
+            }
+          },
+          {
+            "id": "28024373",
+            "supplier": {
+              "id": "tripadvisor"
+            }
+          },
+          {
+            "id": "Ug72J5hMvyLuqN1QQ4SS8g",
+            "supplier": {
+              "id": "yelp"
+            }
+          },
+          {
+            "id": "yQiTLIttDtDM5v8wCESUyw",
+            "supplier": {
+              "id": "yelp"
+            }
+          }
+        ],
+        "resultType": "place",
+        "title": "Denver Botanic Gardens"
+      },
+      {
+        "access": [
+          {
+            "lat": 39.73684,
+            "lng": -104.98935
+          }
+        ],
+        "address": {
+          "label": "Denver Art Museum, 100 W 13th Ave, Denver, CO 80204, United States"
+        },
+        "categories": [
+          {
+            "id": "300-3100-0029",
+            "name": "Art Museum",
+            "primary": true
+          },
+          {
+            "id": "300-3000-0023",
+            "name": "Tourist Attraction"
+          },
+          {
+            "id": "300-3000-0024",
+            "name": "Gallery"
+          },
+          {
+            "id": "300-3100-0000",
+            "name": "Museum"
+          }
+        ],
+        "distance": 547703,
+        "highlights": {
+          "address": {
+            "label": [
+              {
+                "end": 6,
+                "start": 0
+              }
+            ]
+          },
+          "title": [
+            {
+              "end": 6,
+              "start": 0
+            }
+          ]
+        },
+        "id": "here:pds:place:8409xj64-7c7885020b4a4090884f9f16e8db542f",
+        "position": {
+          "lat": 39.73719,
+          "lng": -104.98935
+        },
+        "references": [
+          {
+            "id": "34508990",
+            "supplier": {
+              "id": "core"
+            }
+          },
+          {
+            "id": "34508991",
+            "supplier": {
+              "id": "core"
+            }
+          },
+          {
+            "id": "128694",
+            "supplier": {
+              "id": "tripadvisor"
+            }
+          },
+          {
+            "id": "27085577",
+            "supplier": {
+              "id": "tripadvisor"
+            }
+          },
+          {
+            "id": "33391740",
+            "supplier": {
+              "id": "tripadvisor"
+            }
+          }
+        ],
+        "resultType": "place",
+        "title": "Denver Art Museum"
+      }
+    ],
+    "queryTerms": []
+  },
+  "request": {
+    "params": {
+      "at": "39.8283,-98.5795",
+      "in": "countryCode:USA,CAN",
+      "lang": "en-US",
+      "limit": "6",
+      "q": "Denver"
+    },
+    "path": "/v1/autosuggest"
+  },
+  "status_code": 200
+}
