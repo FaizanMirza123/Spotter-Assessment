@@ -116,7 +116,7 @@ Files: `backend/requirements.txt`, `backend/requirements-dev.txt` (`-r requireme
 | maplibre-gl | `^6.22.0` | WebGL map |
 | react-map-gl | `^8.1.3` | React bindings, import from `react-map-gl/maplibre` |
 | @tanstack/react-query | `^5.108.0` | server state, request cancellation |
-| **dev:** vitest `^5.1.2`, jsdom `^31.2.0`, @testing-library/react `^16.3.3`, @testing-library/dom `^10.4.2`, @testing-library/user-event `^14.6.15`, @testing-library/jest-dom `^8.0.0` (its `/vitest` entry; peer `vitest >=5 <6`), @maplibre/maplibre-gl-style-spec `^27.0.0` (same major as maplibre-gl's own dependency; evaluates heatmap expressions in tests) | | unit + component tests (§10.3) |
+| **dev:** vitest `^5.1.2`, jsdom `^29.1.1` (31.x requires Node ≥ 22.22.2; 29.x supports the local Node 22.14), @testing-library/react `^16.3.3`, @testing-library/dom `^10.4.2`, @testing-library/user-event `^14.6.15`, @testing-library/jest-dom `^8.0.0` (its `/vitest` entry; peer `vitest >=5 <6`), @maplibre/maplibre-gl-style-spec `^27.0.0` (same major as maplibre-gl's own dependency; evaluates heatmap expressions in tests) | | unit + component tests (§10.3) |
 
 Styling: **CSS Modules** (`*.module.css`) + `src/styles/tokens.css` (CSS variables). No UI kit.
 
@@ -616,8 +616,9 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
 - `package.json`: add `"test": "vitest run"`; install the frontend dev test dependencies from
   §3.2 (all except `@maplibre/maplibre-gl-style-spec`, added in C23). `vite.config.ts`: import
   `defineConfig` from `vitest/config`; add the `test` block from §10.3.1 and
-  `server.proxy: { '/api': 'http://localhost:8000' }`. Create `src/test/setup.ts`,
-  `src/test/renderWithQuery.tsx`, `src/test/fetchStub.ts` per §10.3.1.
+  `server.proxy: { '/api': 'http://localhost:8000' }`. Create `src/test/setup.ts` per §10.3.1
+  (`renderWithQuery.tsx` and `fetchStub.ts` are created in C22, where react-query is installed
+  and they are first used).
 - `index.html` title: `Truck Route Safety Planner`.
 - Verify: frontend verify (vitest exits 0 with "no test files" allowed via `--passWithNoTests`
   on this commit only; remove the flag in C23).
@@ -811,7 +812,8 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
 ### Phase 6: Frontend
 
 **C22 `feat(frontend): add API client, DTO types and app shell`**
-- Install `maplibre-gl`, `react-map-gl`, `@tanstack/react-query`.
+- Install `maplibre-gl`, `react-map-gl`, `@tanstack/react-query`. Create
+  `src/test/renderWithQuery.tsx` and `src/test/fetchStub.ts` per §10.3.1.
 - `api/http.ts`: `fetchJson<T>(path, init)` with base read **at call time** from
   `import.meta.env.VITE_API_BASE_URL ?? ''`, JSON headers, `AbortSignal` passthrough. Errors:
   fetch rejection → `ApiError('network_error')`; non-OK with §7 envelope →
