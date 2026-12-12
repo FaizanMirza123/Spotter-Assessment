@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from datetime import datetime
 from functools import partial
 from typing import Any, Protocol
@@ -113,3 +114,16 @@ def fetch_series(
                 series[coordinate] = location_series
                 cache.set(_cache_key(coordinate, hour_epoch), location_series, timeout=CACHE_TTL_S)
     return series
+
+
+@dataclass(frozen=True, slots=True)
+class OpenMeteoWeather:
+    client: httpx.Client
+    cache: SeriesCache
+
+    def series_for(
+        self, coordinates: Iterable[Coordinate], now_utc: datetime
+    ) -> dict[Coordinate, WeatherSeries]:
+        requested = list(coordinates)
+        by_snapped = fetch_series(requested, now_utc, self.client, self.cache)
+        return {coordinate: by_snapped[snap(coordinate)] for coordinate in requested}

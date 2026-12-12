@@ -36,3 +36,8 @@ def recording() -> dict[str, Any]:
 @pytest.fixture(scope="session")
 def recorded_departure_utc(recording: dict[str, Any]) -> datetime:
     return datetime.fromisoformat(recording["departure_utc"])
+
+
+@pytest.fixture(scope="session")
+def recorded_now_utc(recording: dict[str, Any]) -> datetime:
+    return datetime.fromisoformat(recording["weather_recorded_at_utc"])

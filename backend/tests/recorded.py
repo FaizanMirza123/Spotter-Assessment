@@ -6,12 +6,26 @@ from datetime import datetime
 from functools import cache
 from typing import Any
 
+import httpx
+import respx
+
 from domain.geo import Coordinate
 from integrations.here_routing import ParsedRoute, parse_routes
+from integrations.open_meteo import FORECAST_URL
 from tests.fixture_files import load_fixture
 
 MAIN_FIXTURE = "here/routes_denver_chicago.json"
 DETOURS_FIXTURE = "here/detours_denver_chicago.json"
+
+
+def serve_open_meteo(router: respx.MockRouter, mapping: dict[str, Any]) -> respx.Route:
+    def respond(request: httpx.Request) -> httpx.Response:
+        key = f"{request.url.params['latitude']}|{request.url.params['longitude']}"
+        if key not in mapping:
+            raise AssertionError(f"no recorded Open-Meteo response for {key}")
+        return httpx.Response(mapping[key]["status_code"], json=mapping[key]["body"])
+
+    return router.get(FORECAST_URL).mock(side_effect=respond)
 
 
 @cache

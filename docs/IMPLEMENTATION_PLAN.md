@@ -515,6 +515,10 @@ Response `200`:
 ```
 - `geometry` and `risk_segments[].coordinates` simplified with tolerance `0.0005°`.
 - `position_samples`: `[seconds_since_departure, lng, lat]` every 1 mi + final point.
+- `unknown_reason`: `null`, `"beyond_forecast"` (no forecast step for the ETA) or
+  `"missing_data"` (a forecast step exists but wind, rain and snow are all null).
+- `distance_mi` / `duration_s` come from the decoded timeline so they match the summed
+  checkpoint miles exactly (HERE's own summary differs by < 0.5 %).
 - Routes are returned in route-id order; `rank` is 1-based.
 
 ### 7.4 `POST /api/weather/corridor`
@@ -790,7 +794,8 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
 - `trip_planner.py`: `TripRequest`, `TripPlan`, `PlannedRoute`, `plan_trip(request, now_utc,
   routing, weather) -> TripPlan`: route options → checkpoints per route → **one** batched
   weather fetch for all checkpoints → assess → summarise → rank → corridor grid → position
-  samples (1 mi) → simplified geometry/segments.
+  samples (1 mi) → simplified geometry/segments. `integrations/open_meteo.py` gains the
+  `OpenMeteoWeather(client, cache)` adapter (`series_for`).
 - Add the `trip` subcommand to the recorder (§10.2.3) and run it.
 - Tests (fixtures + fixed `now_utc` matching recording time): every checkpoint has a reading
   or `beyond_forecast`; owned miles sum to route length; recommended route equals rank 1;
@@ -1030,8 +1035,8 @@ response from a recorded `{status_code, body}`; used for HERE and Open-Meteo rec
 - C17: `serve_open_meteo(router, mapping)` registers a respx side effect on
   `https://api.open-meteo.com/v1/forecast` that answers from a recorded map keyed by
   `"{latitude param}|{longitude param}"` and fails the test on unknown keys.
-  `serve_here(router)` serves the recorded main and detour HERE payloads (detours matched by the
-  `via` param).
+- C20: `serve_here(router)` serves the recorded main and detour HERE payloads (detours matched by
+  the `via` param).
 
 `tests/builders.py` (synthetic pure inputs only):
 `line_along_equator(length_mi, vertices)`, `line_northbound(start, length_mi, vertices)`,
