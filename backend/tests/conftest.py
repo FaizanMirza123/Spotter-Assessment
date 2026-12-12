@@ -23,6 +23,11 @@ def clear_cache() -> None:
     cache.clear()
 
 
+@pytest.fixture(autouse=True)
+def no_retry_delay(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("integrations.http.RETRY_DELAY_S", 0)
+
+
 @pytest.fixture
 def api_client() -> APIClient:
     return APIClient()

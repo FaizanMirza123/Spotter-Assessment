@@ -817,7 +817,12 @@ Frontend verify = `cd frontend; npm run lint; npm run build; npm test`.
 **C19 `feat(api): add error envelope and place suggestions endpoint`**
 - `exceptions.py`: map DRF `ValidationError`, `Throttled`, `RouteNotFound`,
   `UpstreamRateLimited`, `UpstreamError`, `UpstreamBadResponse` → §7 envelope; log upstream
-  errors (redacted) at `WARNING`.
+  errors (redacted) at `WARNING`. Upstream failures return fixed friendly messages (never the
+  upstream URL or text). Any other exception ⇒ `500 {"code": "internal_error"}` with a generic
+  message (logged with traceback, never returned).
+- Layout: `api/serializers/*` validate requests only; `api/presenters/*` build response JSON from
+  domain/service results; `api/dependencies.py` holds the process-wide shared httpx client and
+  builds the provider adapters.
 - `serializers/geocoding.py`, `views/geocoding.py` (`throttle_scope = "suggest"`, 24 h cache),
   url `geocode/suggest`.
 - Tests: `q` too short → 400 envelope; happy path with mocked integration; upstream 429 → 503.
@@ -1019,6 +1024,7 @@ This is the **only** permitted `noqa` in the codebase.
 |---|---|---|
 | `http_mock` | function, **autouse** | `with respx.mock(assert_all_mocked=True, assert_all_called=False) as router: yield router`. Any unmocked httpx request fails the test. |
 | `clear_cache` | function, **autouse** | `django.core.cache.cache.clear()` before each test (also resets DRF throttle counters). |
+| `no_retry_delay` | function, **autouse** | sets `integrations.http.RETRY_DELAY_S` to 0 so retry tests are instant |
 | `api_client` | function | `rest_framework.test.APIClient()` |
 | `recording` | session (added in C14) | parsed `tests/fixtures/recording.json` |
 | `recorded_now_utc` | session (added in C17, when `weather_recorded_at_utc` is first recorded) | `recording["weather_recorded_at_utc"]` as aware datetime |
@@ -1293,6 +1299,8 @@ tests assert **invariants** over fixtures, not specific weather values.
   `ScopedRateThrottle.THROTTLE_RATES` to `{"suggest": "2/min"}` → third call 429, `code == "throttled"`
 - `test_upstream_error_never_leaks_api_key`: HERE 500 → `"test-here-key"` absent from response
   body and from `caplog.text`
+- `test_unexpected_error_returns_generic_envelope`: exception inside the view → 500
+  `internal_error`, exception text absent from the body
 
 **`tests/api/test_trips_api.py`** (C20; `serve_here` + `serve_open_meteo`; patch
 `api.views.trips.timezone.now` to return `recorded_now_utc`)
